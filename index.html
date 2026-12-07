@@ -138,6 +138,13 @@ footer{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);pa
 #nbed{flex:1;width:100%;box-sizing:border-box;resize:none;border:1px solid var(--line);border-radius:12px;padding:14px;font:400 16px/1.6 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
 #nbed:focus{outline:2px solid var(--gold2);outline-offset:1px}
 .nbs{font-size:12.5px;color:var(--mute);text-align:center;margin-top:8px}
+.nbm{display:flex;justify-content:center;margin-top:10px}
+#nbm{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--line);background:#efede8;color:var(--ink);border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#nbm svg{display:block}
+#nbm.on{background:#e3e0db}
+#nbm.on svg{color:#b3261e;animation:pulsa 1.2s ease-in-out infinite}
+@keyframes pulsa{50%{opacity:.35}}
+#nbed .dit{color:var(--mute)}
 .nl{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 18px;margin:14px 0}
 .nl .nk{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
 .nl .nr{font-weight:700;margin:2px 0 6px}
@@ -203,7 +210,8 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
 <div id="nb" hidden role="dialog" aria-modal="true" aria-labelledby="nbt"><div class="nbx">
   <div class="nbh"><div><div class="nbk" id="nbk">Anotações</div><b id="nbt"></b></div><button class="btn" id="nbf" type="button">Fechar</button></div>
   <div id="nbed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva aqui as suas anotações…"></div>
-  <div class="nbs">Salvo automaticamente neste aparelho · selecione um trecho para grifar</div>
+  <div class="nbm"><button type="button" id="nbm" aria-label="Falar para transcrever"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.75" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v3.75"/></svg></button></div>
+  <div class="nbs" id="nbs">Salvo automaticamente neste aparelho · selecione um trecho para grifar</div>
 </div></div>
 <footer>ESTUDO BÍBLICO · NOVO TESTAMENTO</footer>
 
@@ -4825,6 +4833,7 @@ const limpa=html=>{const tp=document.createElement("template");tp.innerHTML=html
   const walk=(n,dentroM)=>{for(const c of n.childNodes){
     if(c.nodeType===3)out.push(esc(c.data));
     else if(c.nodeType===1){const tg=c.tagName;
+      if(c.classList.contains("dit"))continue;
       if(tg==="BR")out.push("<br>");
       else if(tg==="MARK"&&!dentroM){out.push('<mark class="hl">');walk(c,true);out.push("</mark>")}
       else if(tg==="DIV"||tg==="P"){if(out.length&&out[out.length-1]!=="<br>")out.push("<br>");walk(c,dentroM)}
@@ -4842,7 +4851,7 @@ const abrirNota=(k,rot,sec,extra)=>{
   nbed.innerHTML=notas[k]||"";nb.hidden=false;document.body.style.overflow="hidden";
   setTimeout(fimCursor,60);
 };
-const fecharNota=()=>{if(nb.hidden)return;salvarEd();nb.hidden=true;document.body.style.overflow="";notaK=null;esconderB();if(!document.getElementById("v-notas").hidden)desenharNotas()};
+const fecharNota=()=>{if(nb.hidden)return;ditParar();salvarEd();nb.hidden=true;document.body.style.overflow="";notaK=null;esconderB();if(!document.getElementById("v-notas").hidden)desenharNotas()};
 nbed.addEventListener("input",salvarEd);
 nbed.addEventListener("paste",e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData("text");document.execCommand("insertText",false,tx)});
 /* grifar dentro da anotação */
@@ -4859,6 +4868,37 @@ nbed.addEventListener("click",e=>{const m=e.target.closest("mark.hl");if(!m||!ge
   hlb.dataset.m="ed";hlb.innerHTML='<button type="button" data-a="ed">Apagar grifo</button>';posB(m.getBoundingClientRect());
   hlb.onclick=ev=>{if(ev.target.closest("button")){esconderB();m.replaceWith(...m.childNodes);nbed.normalize();salvarEd()}}});
 document.getElementById("nbf").addEventListener("click",fecharNota);
+/* ditado: falar e transcrever na anotação */
+const SRc=window.SpeechRecognition||window.webkitSpeechRecognition;const nbm=document.getElementById("nbm"),nbs=document.getElementById("nbs");
+const NBS0=nbs.textContent;let dit=null,ditR=null,ditTmp=null;
+document.addEventListener("selectionchange",()=>{if(nb.hidden||dit)return;const s=getSelection();if(s.rangeCount&&nbed.contains(s.getRangeAt(0).startContainer))ditR=s.getRangeAt(0).cloneRange()});
+const avisoNbs=(t,ms)=>{nbs.textContent=t;clearTimeout(avisoNbs.t);if(ms)avisoNbs.t=setTimeout(()=>{nbs.textContent=NBS0},ms)};
+const semDitado=()=>{ditParar();avisoNbs("Para ditar, use o microfone 🎤 do teclado do iPhone",7000);fimCursor()};
+const antesDe=n=>{const r=document.createRange();r.selectNodeContents(nbed);r.setEndBefore(n);return r.toString()};
+const pornaFrase=(txt,n)=>{txt=txt.trim();if(!txt)return"";const a=antesDe(n);
+  if(!a.trim()||/[.!?]\s*$/.test(a))txt=txt[0].toLocaleUpperCase("pt-BR")+txt.slice(1);
+  if(a&&!/[\s\u00a0]$/.test(a))txt=" "+txt;return txt};
+function ditParar(){if(!dit)return;const d=dit;dit=null;try{d.rec.onend=null;d.rec.stop()}catch(e){}
+  if(ditTmp){ditTmp.textContent="";const a=antesDe(ditTmp),r=document.createRange();r.selectNodeContents(nbed);r.setStartAfter(ditTmp);const z=r.toString();
+    if(a&&z&&!/[\s\u00a0]$/.test(a)&&!/^[\s\u00a0.,;:!?)]/.test(z))ditTmp.before(document.createTextNode(" "));ditTmp.remove();ditTmp=null}nbed.normalize();nbm.classList.remove("on");nbm.setAttribute("aria-label","Falar para transcrever");
+  if(nbs.textContent.startsWith("Ouvindo"))nbs.textContent=NBS0;salvarEd()}
+const ditComecar=()=>{
+  if(typeof nar!=="undefined"&&nar.estado==="tocando")narPausar();
+  if(!SRc){semDitado();return}
+  let r=ditR&&nbed.contains(ditR.startContainer)?ditR.cloneRange():null;if(!r){r=document.createRange();r.selectNodeContents(nbed);r.collapse(false)}r.collapse(false);
+  ditTmp=document.createElement("span");ditTmp.className="dit";r.insertNode(ditTmp);
+  const rec=new SRc();rec.lang="pt-BR";rec.continuous=true;rec.interimResults=true;
+  dit={rec,ok:false};nbm.classList.add("on");nbm.setAttribute("aria-label","Parar de transcrever");avisoNbs("Ouvindo… fale à vontade e toque no microfone para parar");
+  rec.onresult=e=>{if(!dit||dit.rec!==rec)return;dit.ok=true;let parcial="";
+    for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;
+      if(e.results[i].isFinal){const f=pornaFrase(t,ditTmp);if(f)ditTmp.before(document.createTextNode(f));salvarEd()}else parcial+=t}
+    ditTmp.textContent=parcial?pornaFrase(parcial,ditTmp):"";nbed.scrollTop=nbed.scrollHeight};
+  rec.onerror=e=>{if(!dit||dit.rec!==rec)return;if(e.error==="no-speech"||e.error==="aborted")return;
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){semDitado();return}};
+  rec.onend=()=>{if(!dit||dit.rec!==rec)return;try{rec.start()}catch(e){ditParar()}};
+  try{rec.start()}catch(e){semDitado()}};
+nbm.addEventListener("pointerdown",e=>e.preventDefault());
+nbm.addEventListener("click",()=>{if(dit)ditParar();else ditComecar()});
 nb.addEventListener("click",e=>{if(e.target===nb)fecharNota()});
 const infoNota=k=>{const m=k.match(/^([a-z]{2})-d(\d+)-(nt|at)$/);if(!m||!PLANOS[m[1]])return null;const lv=m[1],n=+m[2];if(!ent(lv,n))return null;return{lv,n,sec:m[3],rot:m[3]==="at"?refAT(lv,n):refNT(lv,n)}};
 document.addEventListener("click",e=>{const b=e.target.closest(".nbtn,[data-ed]");if(!b)return;const k=b.dataset.k||b.dataset.ed;const i=infoNota(k);if(i)abrirNota(k,i.rot,i.sec)});
@@ -5018,23 +5058,23 @@ const irVerso=(c,v)=>{
 };
 /* ===== narração ===== */
 const SS=window.speechSynthesis;
-const LIV={"Mc":"Marcos","Mt":"Mateus","Lc":"Lucas","Jo":"João","At":"Atos","Rm":"Romanos","Hb":"Hebreus","Ap":"Apocalipse","Gn":"Gênesis","Êx":"Êxodo","Ex":"Êxodo","Lv":"Levítico","Nm":"Números","Dt":"Deuteronômio","Js":"Josué","Jz":"Juízes","Rt":"Rute","1Sm":"primeiro Samuel","2Sm":"segundo Samuel","1Rs":"primeiro Reis","2Rs":"segundo Reis","1Cr":"primeiro Crônicas","2Cr":"segundo Crônicas","Ed":"Esdras","Ne":"Neemias","Et":"Ester","Jó":"Jó","Sl":"Salmo","Pv":"Provérbios","Ec":"Eclesiastes","Ct":"Cânticos","Is":"Isaías","Jr":"Jeremias","Lm":"Lamentações","Ez":"Ezequiel","Dn":"Daniel","Os":"Oseias","Jl":"Joel","Am":"Amós","Ob":"Obadias","Jn":"Jonas","Mq":"Miqueias","Na":"Naum","Hc":"Habacuque","Sf":"Sofonias","Ag":"Ageu","Zc":"Zacarias","Ml":"Malaquias"};
-const NOMESL=["Marcos","Mateus","Lucas","João","Atos","Romanos","Hebreus","Apocalipse","Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Salmo","Provérbios","Eclesiastes","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oseias","Joel","Amós","Jonas","Miqueias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"];
+const LIV={"Mc":"Marcos","Mt":"Mateus","Lc":"Lucas","Jo":"João","At":"Atos","Rm":"Romanos","1Co":"primeira Coríntios","2Co":"segunda Coríntios","Gl":"Gálatas","Ef":"Efésios","Fp":"Filipenses","Cl":"Colossenses","1Ts":"primeira Tessalonicenses","2Ts":"segunda Tessalonicenses","1Tm":"primeira Timóteo","2Tm":"segunda Timóteo","Tt":"Tito","Fm":"Filemom","Tg":"Tiago","1Pe":"primeira Pedro","2Pe":"segunda Pedro","1Jo":"primeira João","2Jo":"segunda João","3Jo":"terceira João","Jd":"Judas","Hb":"Hebreus","Ap":"Apocalipse","Gn":"Gênesis","Êx":"Êxodo","Ex":"Êxodo","Lv":"Levítico","Nm":"Números","Dt":"Deuteronômio","Js":"Josué","Jz":"Juízes","Rt":"Rute","1Sm":"primeiro Samuel","2Sm":"segundo Samuel","1Rs":"primeiro Reis","2Rs":"segundo Reis","1Cr":"primeiro Crônicas","2Cr":"segundo Crônicas","Ed":"Esdras","Ne":"Neemias","Et":"Ester","Jó":"Jó","Sl":"Salmo","Pv":"Provérbios","Ec":"Eclesiastes","Ct":"Cânticos","Is":"Isaías","Jr":"Jeremias","Lm":"Lamentações","Ez":"Ezequiel","Dn":"Daniel","Os":"Oseias","Jl":"Joel","Am":"Amós","Ob":"Obadias","Jn":"Jonas","Mq":"Miqueias","Na":"Naum","Hc":"Habacuque","Sf":"Sofonias","Ag":"Ageu","Zc":"Zacarias","Ml":"Malaquias"};
+const NOMESL=["Marcos","Mateus","Lucas","João","Atos","Romanos","Hebreus","Apocalipse","Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Salmo","Provérbios","Eclesiastes","Cântico dos Cânticos","Cânticos","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oseias","Joel","Amós","Jonas","Miqueias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"];
 const nomeL=b=>{if(LIV[b])return LIV[b];const m=b.match(/^([12]) (.+)$/);return m?(m[1]==="1"?"primeiro ":"segundo ")+m[2]:b};
 const altL=Object.keys(LIV).concat(NOMESL).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
 const RX_REF=new RegExp("(?<![\\p{L}\\d])("+altL+")\\s?(\\d+)\\.(\\d+)(?:\\s?[-–]\\s?(\\d+)(?:\\.(\\d+))?)?(?:,\\s?(\\d+))?","giu");
 const capt=b=>{const k=Object.keys(LIV).find(x=>x.toLowerCase()===b.toLowerCase());if(k)return k;const n=NOMESL.find(x=>x.toLowerCase()===b.toLowerCase());return n||b};
 const falaDe=t=>{t=t.replace(/[Ͱ-Ͽἀ-῿֐-׿יִ-ﭏ]+/g,"");
-  t=t.replace(RX_REF,(m,b,c,v,v2,v3,v4)=>{const n=nomeL(capt(b));
+  t=t.replace(RX_REF,(m,b,c,v,v2,v3,v4)=>{const k=capt(b);if(LIV[k])return "§";const n=nomeL(k);
     if(v3)return `${n} ${c}, versículo ${v}, até o capítulo ${v2}, versículo ${v3}`;
     if(v2)return `${n} ${c}, versículos ${v} a ${v2}`;if(v4)return `${n} ${c}, versículos ${v} e ${v4}`;return `${n} ${c}, versículo ${v}`});
-  t=t.replace(/\bvv?\.\s?(\d+)\s?[-–]\s?(\d+)/g,"versículos $1 a $2").replace(/\bv\.\s?(\d+)/g,"versículo $1")
+  t=t.replace(/\s+e\s+(?=§)/g," ").replace(/§(?:\s*[;,]\s*\d+\.\d+(?:\s?[-–]\s?\d+(?:\.\d+)?)?)*/g,"").replace(/(?<![\p{L}\d])vv?\.\s?\d+(?:\s?[-–,;]\s?\d+)*/gu,"").replace(/\(\s*[\d.,;:\-–\s]*\)/g,"")
    .replace(/\ba\.\s?C\./g,"antes de Cristo").replace(/\bd\.\s?C\./g,"depois de Cristo")
    .replace(/[·•]/g,". ").replace(/↔/g," e ").replace(/[→←]/g," ").replace(/[\[\]]/g,"")
-   .replace(/\(\s*[,;·\s]*\)/g,"").replace(/[“”«»"]/g,"").replace(/\s{2,}/g," ").trim();
+   .replace(/\(\s*[,;·\s]*\)/g,"").replace(/[“”«»"]/g,"").replace(/\s{2,}/g," ").replace(/\s+([.,;:!?])/g,"$1").trim();
   return /\p{L}/u.test(t)?t:""};
 const SELB=".dh .tit,.dh .refs,h2,h3,p,li,.gl>div,.ja .jak,.ja .jal";
-const EXCB=".tog,.orig,summary,button,.pager,.nbtn,sup";
+const EXCB=".tog,.orig,.nota,summary,button,.pager,.nbtn,sup";
 const blocos=()=>{const c=document.getElementById("conteudo");if(!c)return[];
   const a=[...c.querySelectorAll(SELB)].filter(e=>!e.closest(EXCB));return a.filter(e=>!a.some(o=>o!==e&&o.contains(e)))};
 const textoBloco=b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(EXCB)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
