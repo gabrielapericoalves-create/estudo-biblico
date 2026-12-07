@@ -221,7 +221,7 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
   <div class="nbh"><div><div class="nbk" id="nbk">Anotações</div><b id="nbt"></b></div><button class="btn" id="nbf" type="button">Fechar</button></div>
   <div id="nbed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva aqui as suas anotações…"></div>
   <div class="nbm"><button type="button" id="nbm" aria-label="Falar para transcrever"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.75" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v3.75"/></svg></button><button type="button" id="nbq">Perguntar ao Claude</button></div>
-  <div id="nbia" hidden><textarea id="nbiat" rows="4" placeholder="Escreva sua dúvida sobre este estudo…"></textarea><div class="nbiab"><button type="button" class="btn" id="nbiac">Cancelar</button><button type="button" class="btn pri" id="nbiae">Enviar ao Claude</button></div><small id="nbian">Abre o Claude com a sua dúvida e o estudo de hoje.</small></div>
+  <div id="nbia" hidden><textarea id="nbiat" rows="4" placeholder="Escreva sua dúvida (em branco: “minha interpretação faz sentido?”)…"></textarea><div class="nbiab"><button type="button" class="btn" id="nbiac">Cancelar</button><button type="button" class="btn pri" id="nbiae">Enviar ao Claude</button></div><small id="nbian">Vai junto a sua anotação e o estudo de hoje. A resposta abre no Claude.</small></div>
   <div class="nbs" id="nbs">Salvo automaticamente · passe o dedo para grifar</div>
 </div></div>
 <footer>ESTUDO BÍBLICO · NOVO TESTAMENTO</footer>
@@ -4965,10 +4965,17 @@ const nbia=document.getElementById("nbia"),nbiat=document.getElementById("nbiat"
 function iaFechar(){nbia.hidden=true}
 document.getElementById("nbq").addEventListener("click",()=>{if(!nbia.hidden){iaFechar();return}ditParar();esconderB();nbia.hidden=false;nbiat.focus()});
 document.getElementById("nbiac").addEventListener("click",iaFechar);
-document.getElementById("nbiae").addEventListener("click",()=>{const q=nbiat.value.trim();if(!q){nbiat.focus();return}
-  const i=notaK?infoNota(notaK):null;let ctx="";
-  if(i)ctx=`Estou fazendo um estudo bíblico sobre ${refNT(i.lv,i.n)} (ligado a ${refAT(i.lv,i.n)}), com o tema “${titulo(i.lv,i.n)}”. `;
-  const pr=`${ctx}Minha dúvida: ${q}\n\nResponda em português, de forma clara e fiel à Bíblia, citando os versículos (NVI). Quando algo for interpretação ou contexto histórico, deixe isso claro.`;
+document.getElementById("nbiae").addEventListener("click",()=>{salvarEd();const q=nbiat.value.trim();
+  const tmp=nbed.cloneNode(true);tmp.querySelectorAll(".dit").forEach(x=>x.remove());tmp.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));tmp.querySelectorAll("div,p").forEach(x=>x.prepend("\n"));
+  let nota=tmp.textContent.replace(/\u00a0/g," ").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();if(nota.length>9000)nota=nota.slice(0,9000)+" […]";
+  if(!q&&!nota){nbiat.focus();return}
+  const i=notaK?infoNota(notaK):null;const L=[];
+  if(i)L.push(`Estou fazendo um estudo bíblico sobre ${i.sec==="at"?refAT(i.lv,i.n)+" (ligado a "+refNT(i.lv,i.n)+")":refNT(i.lv,i.n)+" (ligado a "+refAT(i.lv,i.n)+")"}, com o tema “${titulo(i.lv,i.n)}”.`);
+  if(nota)L.push(`Esta é a anotação que eu já escrevi sobre o estudo:\n"""\n${nota}\n"""`);
+  L.push(q?`Minha dúvida: ${q}`:"Minha dúvida: a minha interpretação faz sentido? Avalie com honestidade, à luz do texto bíblico, o que está de acordo com a Bíblia, o que precisa de ajuste e o que pode ser aprofundado.");
+  L.push("Responda em português, com uma explicação baseada nas palavras originais (grego e hebraico, com a transliteração e o sentido de cada palavra), no próprio texto bíblico (citando os versículos, na NVI) e em estudos bíblicos reconhecidos. Seja fiel à Bíblia e deixe claro o que é interpretação ou contexto histórico.");
+  L.push(`No final, escreva um RESUMO de no máximo 7 linhas com o que a sua resposta trouxe de novo${nota?", sem repetir nada do que já está na minha anotação":""}.`);
+  const pr=L.join("\n\n");
   try{navigator.clipboard&&navigator.clipboard.writeText(pr)}catch(e){}
   const a=document.createElement("a");a.href="https://claude.ai/new?q="+encodeURIComponent(pr);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
   nbiat.value="";iaFechar()});
