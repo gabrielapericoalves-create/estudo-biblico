@@ -151,14 +151,14 @@ footer{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);pa
 html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}::highlight(gp){background:#fff4b8}
 .narr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .narr button{font:600 15px/1 "Source Serif 4",serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.narr button.pri{background:var(--ink);color:#fafafa;border-color:var(--ink)}
+.narr button.pri{background:#e3e0db;color:var(--ink);border-color:rgba(143,130,104,.35)}
 .narr select{font:15px "Source Serif 4",serif;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 8px;max-width:100%}
 .narr .vz{flex:1 1 160px}.narr small{flex-basis:100%;color:var(--mute);font-size:13px;line-height:1.35}
-#art{position:relative}#art>#conteudo{position:relative;z-index:1}#narl{position:absolute;z-index:0;background:rgba(143,130,104,.22);border-radius:6px;pointer-events:none;transition:top .18s ease,left .18s ease,width .18s ease}
-#narf{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;width:58px;height:58px;border-radius:50%;border:1px solid rgba(143,130,104,.35);background:#e3e0db;color:var(--ink);font:700 20px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(50,29,21,.22);cursor:grab;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}#narf.arr{cursor:grabbing;box-shadow:0 10px 26px rgba(50,29,21,.32)}
+#art{position:relative}#narl{position:absolute;z-index:5;background:#f0eee9;mix-blend-mode:multiply;border-radius:6px;pointer-events:none;transition:top .18s ease,left .18s ease,width .18s ease}#narl[hidden]{display:none}#conteudo mark.hl{position:relative;z-index:6}#narl.cx{background:#e4e0d8}
+#narf svg{display:block}#narf{padding:0;line-height:0;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;width:58px;height:58px;border-radius:50%;border:1px solid rgba(143,130,104,.35);background:#e3e0db;color:var(--ink);font:700 20px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(50,29,21,.22);cursor:grab;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}#narf.arr{cursor:grabbing;box-shadow:0 10px 26px rgba(50,29,21,.32)}
 #narf[hidden]{display:none}
 @media (pointer:coarse){#conteudo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#conteudo.selec{-webkit-user-select:text;user-select:text}}
-#narb{position:absolute;z-index:60;font:600 15px/1 "Source Serif 4",serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--ink);color:#fafafa;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+#narb{position:absolute;z-index:60;font:600 15px/1 "Source Serif 4",serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#e3e0db;color:var(--ink);border:1px solid rgba(143,130,104,.35);box-shadow:0 6px 20px rgba(50,29,21,.22);cursor:pointer}
 </style></head><body>
 
 <div class="top"><div class="wrap">
@@ -198,8 +198,8 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
 
 <div id="pop" role="dialog" aria-live="polite" hidden></div>
 <div id="hlb" hidden></div>
-<button type="button" id="narb" hidden>▶ Narrar daqui</button>
-<button type="button" id="narf" hidden aria-label="Pausar narração">❚❚</button>
+<button type="button" id="narb" hidden>Narrar daqui</button>
+<button type="button" id="narf" hidden aria-label="Pausar narração"></button>
 <div id="nb" hidden role="dialog" aria-modal="true" aria-labelledby="nbt"><div class="nbx">
   <div class="nbh"><div><div class="nbk" id="nbk">Anotações</div><b id="nbt"></b></div><button class="btn" id="nbf" type="button">Fechar</button></div>
   <div id="nbed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva aqui as suas anotações…"></div>
@@ -5077,7 +5077,7 @@ function linhaLoop(){cancelAnimationFrame(linhaRaf);const passo=()=>{const d=lin
     const a=posNo(nar.mapa,sg.a+q),z=posNo(nar.mapa,sg.a+q+1);const cr=document.createRange();cr.setStart(a[0],a[1]);cr.setEnd(z[0],z[1]);const qq=cr.getClientRects()[0];
     if(qq){const c=qq.top+qq.height/2;k=ls.findIndex(l=>c>=l.top-2&&c<=l.bottom+2);if(k<0)k=0}}catch(e){k=Math.min(ls.length-1,Math.floor(fr*ls.length))}
   const L=ls[k],ar=document.getElementById("art").getBoundingClientRect();
-  d.style.left=(L.left-ar.left-4)+"px";d.style.top=(L.top-ar.top-2)+"px";d.style.width=(L.right-L.left+8)+"px";d.style.height=(L.bottom-L.top+4)+"px";d.hidden=false;
+  d.classList.toggle("cx",!!bb.closest(".txt"));d.style.left=(L.left-ar.left-4)+"px";d.style.top=(L.top-ar.top-2)+"px";d.style.width=(L.right-L.left+8)+"px";d.style.height=(L.bottom-L.top+4)+"px";d.hidden=false;
   if(nar.estado==="tocando")linhaRaf=requestAnimationFrame(passo)};linhaRaf=requestAnimationFrame(passo)}
 window.addEventListener("resize",()=>{if(nar.rg)linhaLoop()});
 const falar=i=>{if(!SS)return;nar.i=i;if(i>=nar.segs.length){narParar();return}
@@ -5094,10 +5094,10 @@ function narParar(){if(nar.estado==="parado")return;nar.estado="parado";nar.u=nu
 const alertaSemVoz=()=>{const n=document.querySelector(".narr small");if(n)n.textContent="Este navegador não oferece voz para narração."};
 const desenharNarr=()=>{const bar=document.getElementById("narr");if(!bar){desenharFlut();return}const e=nar.estado;{
   const vs=vozes(),atual=vozEscolhida(),vel=lerP("eb-vel","1");
-  bar.innerHTML=(e==="parado"?'<button type="button" class="pri" data-n="play">▶ Narração</button>':
-    (e==="tocando"?'<button type="button" class="pri" data-n="pause">❚❚ Pausar</button>':'<button type="button" class="pri" data-n="resume">▶ Continuar</button>')+'<button type="button" data-n="stop">■ Parar</button>')+
+  bar.innerHTML=(e==="parado"?'<button type="button" class="pri" data-n="play">Narração</button>':
+    (e==="tocando"?'<button type="button" class="pri" data-n="pause">Pausar</button>':'<button type="button" class="pri" data-n="resume">Continuar</button>')+'<button type="button" data-n="stop">Parar</button>')+
     `<select data-n="vel" aria-label="Velocidade">${["0.85","1","1.15","1.3"].map(x=>`<option value="${x}"${x===vel?" selected":""}>${x.replace(".",",")}×</option>`).join("")}</select>`+
-    '<small>Segure o dedo 3 segundos numa palavra para narrar a partir dela.</small>'};desenharFlut()};
+    '<small>Segure o dedo 2 segundos numa palavra para narrar a partir dela.</small>'};desenharFlut()};
 document.addEventListener("click",e=>{const b=e.target.closest("#narr button");if(!b)return;const a=b.dataset.n;
   if(a==="play")iniciar(0);else if(a==="pause")narPausar();else if(a==="resume")narRetomar();else if(a==="stop")narParar()});
 document.addEventListener("change",e=>{const s=e.target.closest("#narr select");if(!s)return;
@@ -5106,7 +5106,7 @@ document.addEventListener("change",e=>{const s=e.target.closest("#narr select");
 if(SS&&"onvoiceschanged" in SS)SS.addEventListener("voiceschanged",desenharNarr);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nar.estado==="tocando"&&SS&&!SS.speaking&&!SS.pending)setTimeout(()=>falar(nar.i),300)});
 const narf=document.getElementById("narf");
-function desenharFlut(){if(!narf)return;const e=nar.estado;narf.hidden=e==="parado";narf.textContent=e==="tocando"?"❚❚":"▶";narf.setAttribute("aria-label",e==="tocando"?"Pausar narração":"Continuar narração")}
+function desenharFlut(){if(!narf)return;const e=nar.estado;narf.hidden=e==="parado";narf.innerHTML=e==="tocando"?'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4.5" height="15" rx="1.2" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="transform:translateX(1.5px)"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.9l11.3-7.4c.6-.4.6-1.3 0-1.7L8.6 3.7C7.9 3.3 7 3.8 7 4.6z" fill="currentColor"/></svg>';narf.dataset.e=e;narf.setAttribute("aria-label",e==="tocando"?"Pausar narração":"Continuar narração")}
 /* o botão pode ser arrastado para qualquer lugar; um toque pausa/continua */
 const clampF=(x,y)=>{const w=narf.offsetWidth||58,h=narf.offsetHeight||58,vw=innerWidth,vh=innerHeight;return [Math.max(8,Math.min(x,vw-w-8)),Math.max(8,Math.min(y,vh-h-8))]};
 const porF=(x,y)=>{const [a,b]=clampF(x,y);narf.style.left=a+"px";narf.style.top=b+"px";narf.style.right="auto";narf.style.bottom="auto"};
@@ -5120,7 +5120,7 @@ const fimF=e=>{if(!arF)return;const m=arF.mov;arF=null;narf.classList.remove("ar
 narf.addEventListener("pointerup",fimF);narf.addEventListener("pointercancel",fimF);
 narf.addEventListener("click",e=>{e.preventDefault();if(e.detail===0){if(nar.estado==="tocando")narPausar();else if(nar.estado==="pausado")narRetomar()}});
 window.addEventListener("resize",()=>{if(narf.style.left){const r=narf.getBoundingClientRect();porF(r.left,r.top)}});
-/* segurar 3 segundos: botão “Narrar daqui” */
+/* segurar 2 segundos: botão “Narrar daqui” */
 const narb=document.getElementById("narb");let segura=null,ultToque=0;
 const segIndice=(node,off)=>{const bs=blocos();const bi=bs.findIndex(b=>b.contains(node.nodeType===3?node.parentElement:node));if(bi<0)return null;
   const {t,mapa}=textoBloco(bs[bi]);let pos=0;for(const [n,p] of mapa){if(n===node){pos=p+off;break}}
@@ -5135,7 +5135,7 @@ const abrirNarb=(x,y,node,off)=>{const cont=document.getElementById("conteudo");
   narb.onclick=()=>{narb.hidden=true;nar.segs=segs;const o=segIndice(node,off);if(o)iniciar(o.k,o.segs)}};
 const comecaSegura=(x,y,alvo)=>{clearTimeout(segura&&segura.t);segura=null;const cont=document.getElementById("conteudo");
   if(!cont||!cont.contains(alvo)||alvo.closest(EXCB+",.w,.r,a,#hlb"))return;const c=caretEm(x,y);if(!c||!cont.contains(c[0]))return;
-  segura={x,y,c,t:setTimeout(()=>{const s=segura;segura=null;if(s)abrirNarb(s.x,s.y,s.c[0],s.c[1])},3000)}};
+  segura={x,y,c,t:setTimeout(()=>{const s=segura;segura=null;if(s)abrirNarb(s.x,s.y,s.c[0],s.c[1])},2000)}};
 const soltaSegura=()=>{if(segura){clearTimeout(segura.t);segura=null}};
 document.addEventListener("touchstart",e=>{if(!narb.hidden&&!e.target.closest("#narb"))narb.hidden=true;if(e.touches.length!==1){soltaSegura();return}
   const t=e.touches[0];comecaSegura(t.clientX,t.clientY,e.target)},{passive:true});
