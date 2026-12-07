@@ -174,7 +174,7 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
 #art{position:relative}#narl{position:absolute;z-index:5;background:#f0eee9;mix-blend-mode:multiply;border-radius:6px;pointer-events:none;transition:top .18s ease,left .18s ease,width .18s ease}#narl[hidden]{display:none}#conteudo mark.hl{position:relative;z-index:6}#narl.cx{background:#e4e0d8}
 #narf svg{display:block}#narf{padding:0;line-height:0;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;width:58px;height:58px;border-radius:50%;border:1px solid rgba(143,130,104,.35);background:#e3e0db;color:var(--ink);font:700 20px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(50,29,21,.22);cursor:grab;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}#narf.arr{cursor:grabbing;box-shadow:0 10px 26px rgba(50,29,21,.32)}
 #narf[hidden]{display:none}
-@media (pointer:coarse){#conteudo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#conteudo.selec{-webkit-user-select:text;user-select:text}}
+@media (pointer:coarse){#conteudo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#conteudo.selec,#conteudo.grf{-webkit-user-select:text;user-select:text}}
 #narb{position:absolute;z-index:60;font:600 15px/1 "Source Serif 4",serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#e3e0db;color:var(--ink);border:1px solid rgba(143,130,104,.35);box-shadow:0 6px 20px rgba(50,29,21,.22);cursor:pointer}
 </style></head><body>
 
@@ -220,8 +220,8 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
 <div id="nb" hidden role="dialog" aria-modal="true" aria-labelledby="nbt"><div class="nbx">
   <div class="nbh"><div><div class="nbk" id="nbk">Anotações</div><b id="nbt"></b></div><button class="btn" id="nbf" type="button">Fechar</button></div>
   <div id="nbed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva aqui as suas anotações…"></div>
-  <div class="nbm"><button type="button" id="nbm" aria-label="Falar para transcrever"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.75" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v3.75"/></svg></button><button type="button" id="nbq">Perguntar ao Claude</button></div>
-  <div id="nbia" hidden><textarea id="nbiat" rows="4" placeholder="Escreva sua dúvida (em branco: “minha interpretação faz sentido?”)…"></textarea><div class="nbiab"><button type="button" class="btn" id="nbiac">Cancelar</button><button type="button" class="btn pri" id="nbiae">Enviar ao Claude</button></div><small id="nbian">Vai junto a sua anotação e o estudo de hoje. A resposta abre no Claude.</small></div>
+  <div class="nbm"><button type="button" id="nbm" aria-label="Falar para transcrever"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.75" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5v3.75"/></svg></button><button type="button" id="nbq">Pesquisar</button></div>
+  <div id="nbia" hidden><textarea id="nbiat" rows="4" placeholder="Escreva sua dúvida (em branco: “minha interpretação faz sentido?”)…"></textarea><div class="nbiab"><button type="button" class="btn" id="nbiac">Cancelar</button><button type="button" class="btn pri" id="nbiae" data-ia="claude">Claude</button><button type="button" class="btn pri" id="nbiag" data-ia="chatgpt">ChatGPT</button></div><small id="nbian">Vai junto a sua anotação e o estudo de hoje.</small></div>
   <div class="nbs" id="nbs">Salvo automaticamente · passe o dedo para grifar</div>
 </div></div>
 <footer>ESTUDO BÍBLICO · NOVO TESTAMENTO</footer>
@@ -4920,9 +4920,9 @@ let ge=null;
 const faixaEd=(x,y)=>{const c=caretEm0(x,y);if(!ge||!c||!nbed.contains(c[0]))return null;const r=document.createRange();
   try{r.setStart(ge.c[0],ge.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(ge.c[0],ge.c[1])}}catch(_){return null}palavras(r);return r};
 nbed.addEventListener("touchstart",e=>{ge=null;if(hlb.dataset.m==="edd")esconderB();if(e.touches.length!==1||dit)return;const t=e.touches[0];const c=caretEm0(t.clientX,t.clientY);
-  if(!c||!nbed.contains(c[0])||c[0].nodeType!==3)return;ge={x:t.clientX,y:t.clientY,c,modo:"?"}},{passive:true});
+  if(!c||!nbed.contains(c[0])||c[0].nodeType!==3)return;ge={x:t.clientX,y:t.clientY,c,modo:"?",t0:performance.now()}},{passive:true});
 nbed.addEventListener("touchmove",e=>{if(!ge)return;const t=e.touches[0],dx=t.clientX-ge.x,dy=t.clientY-ge.y;
-  if(ge.modo==="?"){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dx)>=Math.abs(dy)){ge.modo="g";esconderB()}else{ge=null;return}}
+  if(ge.modo==="?"){const lim=performance.now()-ge.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){ge.modo="g";esconderB()}else{ge=null;return}}
   e.preventDefault();ge.px=t.clientX;ge.py=t.clientY;
   if(!ge.raf)ge.raf=requestAnimationFrame(()=>{if(!ge)return;ge.raf=0;const r=faixaEd(ge.px,ge.py);if(r){ge.r=r;prever(r)}})},{passive:false});
 nbed.addEventListener("touchend",e=>{if(ge&&ge.modo==="?"){const m=e.target.closest&&e.target.closest("mark.hl");if(m){ge=null;e.preventDefault();balaoEd(m);return}}
@@ -4960,12 +4960,12 @@ const ditComecar=()=>{
   rec.onend=()=>{if(!dit||dit.rec!==rec)return;try{rec.start()}catch(e){ditParar()}};
   try{rec.start()}catch(e){semDitado()}};
 nbm.addEventListener("pointerdown",e=>e.preventDefault());
-/* Perguntar ao Claude: balão para escrever a dúvida e abrir o Claude */
+/* Pesquisar (Claude ou ChatGPT): balão para escrever a dúvida e abrir o Claude */
 const nbia=document.getElementById("nbia"),nbiat=document.getElementById("nbiat");
 function iaFechar(){nbia.hidden=true}
 document.getElementById("nbq").addEventListener("click",()=>{if(!nbia.hidden){iaFechar();return}ditParar();esconderB();nbia.hidden=false;nbiat.focus()});
 document.getElementById("nbiac").addEventListener("click",iaFechar);
-document.getElementById("nbiae").addEventListener("click",()=>{salvarEd();const q=nbiat.value.trim();
+const enviarIA=ia=>{salvarEd();const q=nbiat.value.trim();
   const tmp=nbed.cloneNode(true);tmp.querySelectorAll(".dit").forEach(x=>x.remove());tmp.querySelectorAll("br").forEach(x=>x.replaceWith("\n"));tmp.querySelectorAll("div,p").forEach(x=>x.prepend("\n"));
   let nota=tmp.textContent.replace(/\u00a0/g," ").replace(/[ \t]+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();if(nota.length>9000)nota=nota.slice(0,9000)+" […]";
   if(!q&&!nota){nbiat.focus();return}
@@ -4977,8 +4977,10 @@ document.getElementById("nbiae").addEventListener("click",()=>{salvarEd();const 
   L.push(`No final, escreva um RESUMO de no máximo 7 linhas com o que a sua resposta trouxe de novo${nota?", sem repetir nada do que já está na minha anotação":""}.`);
   const pr=L.join("\n\n");
   try{navigator.clipboard&&navigator.clipboard.writeText(pr)}catch(e){}
-  const a=document.createElement("a");a.href="https://claude.ai/new?q="+encodeURIComponent(pr);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
-  nbiat.value="";iaFechar()});
+  const a=document.createElement("a");a.href=(ia==="chatgpt"?"https://chatgpt.com/?q=":"https://claude.ai/new?q=")+encodeURIComponent(pr);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
+  nbiat.value="";iaFechar()};
+document.getElementById("nbiae").addEventListener("click",()=>enviarIA("claude"));
+document.getElementById("nbiag").addEventListener("click",()=>enviarIA("chatgpt"));
 nbm.addEventListener("click",()=>{if(dit)ditParar();else ditComecar()});
 nb.addEventListener("click",e=>{if(e.target===nb)fecharNota()});
 const infoNota=k=>{const m=k.match(/^([a-z]{2})-d(\d+)-(nt|at)$/);if(!m||!PLANOS[m[1]])return null;const lv=m[1],n=+m[2];if(!ent(lv,n))return null;return{lv,n,sec:m[3],rot:m[3]==="at"?refAT(lv,n):refNT(lv,n)}};
@@ -5031,26 +5033,59 @@ const versoDe=(node,sec)=>{
   if(!v)return sec==="at"?(document.querySelectorAll("#conteudo h2")[1]||{}).textContent||"":refNT(livroAtual,diaAtual);
   return sec==="at"?`${livroN?livroN[1]:""} ${cap}.${v}`.trim():`${NOME[livroAtual]} ${cap}.${v}`;
 };
+/* capítulo e versículo onde está um ponto da passagem */
+const cvDe=(node,sec)=>{const el=node.nodeType===1?node:node.parentElement;const p=el&&el.closest("p.txt");if(!p)return null;let cap=null,v=null;
+  if(sec==="at"){const h=document.querySelectorAll("#conteudo h2")[1];const m=h&&h.textContent.match(/^(.*?)\s(\d+)(?:\.|$)/);if(m)cap=m[2]}
+  else cap=String(R[livroAtual][diaAtual][0][0]);
+  for(const s of p.querySelectorAll("sup")){if(!antes(s,node)&&s!==node&&!s.contains(node))break;const t=s.textContent.trim();if(t.includes(".")){[cap,v]=t.split(".")}else v=t}
+  return v?[+cap,+v]:null};
+const abrevLivro=sec=>{let nm=sec==="at"?(((document.querySelectorAll("#conteudo h2")[1]||{}).textContent||"").match(/^(.*?)\s\d/)||[])[1]||"":NOME[livroAtual];
+  nm=nm.trim();if(/^Salmos?$/.test(nm))return"Sl";const k=Object.keys(LIV).find(x=>LIV[x]===nm||LIV[x].replace(/^primeiro /,"1 ").replace(/^segundo /,"2 ")===nm);return k||nm};
+const refDe=(rg,sec)=>{const a=cvDe(rg.startContainer,sec);if(!a)return"";let z=cvDe(rg.endContainer,sec)||a;
+  if(rg.endOffset===0&&rg.endContainer.nodeType===3){/* terminou bem no começo de um nó: vale o anterior */}
+  const L=abrevLivro(sec);if(z[0]===a[0]&&z[1]===a[1])return`${L} ${a[0]}.${a[1]}`;if(z[0]===a[0])return`${L} ${a[0]}.${a[1]}-${z[1]}`;return`${L} ${a[0]}.${a[1]}–${z[0]}.${z[1]}`};
 const anotar=(texto,sec,ref)=>{const k=`${livroAtual}-d${diaAtual}-${sec}`;
-  abrirNota(k,sec==="at"?refAT(livroAtual,diaAtual):refNT(livroAtual,diaAtual),sec,`“${texto.replace(/\s+/g," ").trim()}” (${ref}) — `)};
+  abrirNota(k,sec==="at"?refAT(livroAtual,diaAtual):refNT(livroAtual,diaAtual),sec,`“${texto.replace(/\s+/g," ").trim()}”${ref?` (${ref})`:""} — `)};
+/* entre dois grifos só há espaço, pontuação, quebra de linha ou número de versículo? então viram um grifo só */
+const soEspaco=(cont,a,b)=>{if(b<=a)return true;for(const [n,pos] of textos(cont)){const e=pos+n.data.length;if(e<=a)continue;if(pos>=b)break;
+    if(n.parentElement.closest("sup"))continue;if(/[\p{L}\p{N}]/u.test(n.data.slice(Math.max(0,a-pos),Math.min(n.data.length,b-pos))))return false}return true};
+const rangeDe=(cont,a,b)=>{const r=document.createRange();let ok=0;for(const [n,pos] of textos(cont)){const e=pos+n.data.length;
+    if(!ok&&a<=e){r.setStart(n,a-pos);ok=1}if(ok&&b<=e){r.setEnd(n,b-pos);return r}}return null};
+const textoDe=r=>{const f=r.cloneContents();f.querySelectorAll("sup").forEach(x=>{const n=(x.textContent.trim().match(/(\d+)$/)||[])[1];x.replaceWith(n?SUPN(n):"")});return f.textContent.replace(/\s+/g," ").trim()};
 const grifar=(cont,r)=>{const ini=offs(cont,r.startContainer,r.startOffset),fim=offs(cont,r.endContainer,r.endOffset);
   let l=(grifos[gk()]||[]).concat([[ini,fim]]).sort((x,y)=>x[0]-y[0]);const u=[];
-  for(const g of l){const p=u[u.length-1];if(p&&g[0]<=p[1])p[1]=Math.max(p[1],g[1]);else u.push(g.slice())}
+  for(const g of l){const p=u[u.length-1];if(p&&(g[0]<=p[1]||soEspaco(cont,p[1],g[0])))p[1]=Math.max(p[1],g[1]);else u.push(g.slice())}
   grifos[gk()]=u;salvarG();return u.find(g=>g[0]<=ini&&ini<=g[1])};
-const balao=(g,txt,sec,ref)=>{const ms=document.querySelectorAll(`mark.hl[data-g="${g[0]}-${g[1]}"]`);if(!ms.length)return;
-  hlb.dataset.m="del";hlb.innerHTML='<button type="button" class="cl" data-a="n">✎ Colocar na anotação</button><button type="button" data-a="d">Apagar grifo</button>';
-  posB(ms[0].getBoundingClientRect());
+/* linhas (na tela) ocupadas por um grifo */
+const linhasG=g=>{const cc=document.getElementById("conteudo"),rg=cc&&rangeDe(cc,g[0],g[1]);if(!rg)return[];const out=[];
+  for(const q of rg.getClientRects()){if(q.width<2)continue;const l=out.find(o=>Math.abs((o.top+o.bottom)/2-(q.top+q.bottom)/2)<q.height*.5);
+    if(l){l.left=Math.min(l.left,q.left);l.right=Math.max(l.right,q.right);l.top=Math.min(l.top,q.top);l.bottom=Math.max(l.bottom,q.bottom)}else out.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom})}
+  return out.sort((a,b)=>a.top-b.top)};
+const apagarLinha=(g,ln)=>{const cc=document.getElementById("conteudo");const my=(ln.top+ln.bottom)/2;
+  const c1=caretEm(ln.left+1,my),c2=caretEm(ln.right-1,my);if(!c1||!c2)return false;
+  const r1=document.createRange();r1.setStart(c1[0],c1[1]);r1.setEnd(c1[0],c1[1]);palavras(r1);
+  const r2=document.createRange();r2.setStart(c2[0],c2[1]);r2.setEnd(c2[0],c2[1]);palavras(r2);
+  let a=Math.max(g[0],offs(cc,r1.startContainer,r1.startOffset)),b=Math.min(g[1],offs(cc,r2.endContainer,r2.endOffset));if(b<=a)return false;
+  const T=cc.textContent,tem=(x,y)=>/[\p{L}\p{N}]/u.test(T.slice(x,y));const novos=[];
+  let x0=g[0],x1=a;while(x1>x0&&/\s/.test(T[x1-1]))x1--;if(tem(x0,x1))novos.push([x0,x1]);
+  let y0=b,y1=g[1];while(y0<y1&&/\s/.test(T[y0]))y0++;if(tem(y0,y1))novos.push([y0,y1]);
+  grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1])).concat(novos).sort((p,q)=>p[0]-q[0]);salvarG();regrifar();return true};
+const balao=(g,txt,sec,ref,y)=>{const ms=document.querySelectorAll(`mark.hl[data-g="${g[0]}-${g[1]}"]`);if(!ms.length)return;
+  const lns=linhasG(g);let ln=null;if(lns.length>1){ln=y!=null&&lns.find(l=>y>=l.top-4&&y<=l.bottom+4)||lns[lns.length-1]}
+  hlb.dataset.m="del";hlb.innerHTML='<button type="button" class="cl" data-a="n">✎ Colocar na anotação</button>'+(ln?'<button type="button" data-a="l">Apagar esta linha</button><button type="button" data-a="d">Apagar tudo</button>':'<button type="button" data-a="d">Apagar grifo</button>');
+  posB(ln?{left:ln.left,width:ln.right-ln.left,top:ln.top,bottom:ln.bottom}:ms[0].getBoundingClientRect());
   hlb.onclick=ev=>{const a=ev.target.closest("button");if(!a)return;esconderB();
     if(a.dataset.a==="n")anotar(txt||[...ms].map(z=>z.textContent).join(" "),sec,ref);
+    else if(a.dataset.a==="l"){if(!apagarLinha(g,ln)){grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1]));salvarG();regrifar()}}
     else{grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1]));salvarG();regrifar()}}};
 /* grifo: passar o dedo no texto grifa na hora e mostra as opções */
 const caretEm=(x,y)=>{const cc=document.getElementById("conteudo"),liga=cc&&!cc.classList.contains("selec");if(liga)cc.classList.add("selec");try{return caretEm0(x,y)}finally{if(liga)cc.classList.remove("selec")}};
 const caretEm0=(x,y)=>{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?[r.startContainer,r.startOffset]:null}
   if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p?[p.offsetNode,p.offset]:null}return null};
 const NAO=".w,.r,button,summary,a,input,textarea,mark.hl,#hlb,.ja,.dh";
-const confirmar=(cont,r)=>{const txt=r.toString();if(!txt.trim())return;
-  const node=r.startContainer,sec=secaoDe(node),ref=versoDe(node,sec);
-  const g=grifar(cont,r);getSelection().removeAllRanges();regrifar();if(g)balao(g,txt,sec,ref)};
+const confirmar=(cont,r,y)=>{if(!r.toString().trim())return;
+  const g=grifar(cont,r);getSelection().removeAllRanges();regrifar();if(!g)return;
+  const rg=rangeDe(cont,g[0],g[1])||r,node=rg.startContainer,sec=secaoDe(node),ref=refDe(rg,sec);balao(g,textoDe(rg),sec,ref,y)};
 const LT=/[\p{L}\p{M}\p{N}’'-]/u;
 const BLK="p,li,h2,h3,h4,div,td,blockquote";
 const palavras=r=>{const bloco=n=>(n.nodeType===3?n.parentElement:n).closest(BLK)||document.getElementById("conteudo");
@@ -5061,21 +5096,21 @@ const palavras=r=>{const bloco=n=>(n.nodeType===3?n.parentElement:n).closest(BLK
   n=r.endContainer;o=r.endOffset;
   if(n.nodeType===3){const w=tw(bloco(n),n);for(;;){const t=n.data;while(o<t.length&&LT.test(t[o]))o++;
     if(o<t.length)break;const q=w.nextNode();if(!q||!q.data.length||!LT.test(q.data[0]))break;n=q;o=0}r.setEnd(n,o)}};
-let gd=null,arrasto=0;
+let gd=null,arrasto=0,LEVE=true;
 const prever=r=>{if(window.CSS&&CSS.highlights&&window.Highlight){if(r)CSS.highlights.set("gp",new Highlight(r));else CSS.highlights.delete("gp")}};
 document.addEventListener("touchstart",e=>{gd=null;const cont=document.getElementById("conteudo");
   if(!cont||!nb.hidden||e.touches.length!==1)return;const t=e.touches[0],el=e.target;
   if(!cont.contains(el)||(el.closest&&el.closest(NAO)))return;
   const c=caretEm(t.clientX,t.clientY);if(!c||!cont.contains(c[0])||c[0].nodeType!==3)return;
   gd={x:t.clientX,y:t.clientY,c,modo:"?",r:null,t0:performance.now()}},{passive:true});
-const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=caretEm(x,y);if(!gd||!c||!cont.contains(c[0]))return null;
+const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=(gd&&gd.leve?caretEm0:caretEm)(x,y);if(!gd||!c||!cont.contains(c[0]))return null;
   const r=document.createRange();try{r.setStart(gd.c[0],gd.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(gd.c[0],gd.c[1])}}catch(_){return null}
   palavras(r);return r};
 /* o desenho acompanha o ritmo da tela (um cálculo por quadro) */
 const quadro=()=>{if(!gd)return;gd.raf=0;const p=gd.pp&&Date.now()-gd.ppt<60?gd.pp:[gd.px,gd.py];const r=faixa(p[0],p[1]);if(r){gd.r=r;prever(r)}};
 document.addEventListener("touchmove",e=>{if(!gd)return;const t=e.touches[0],dx=t.clientX-gd.x,dy=t.clientY-gd.y;
   /* dedo que já sai andando = grifo (3 px no 1º terço de segundo); dedo parado = segurar para narrar (o tremor não grifa) */
-  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura()}else{gd=null;return}}
+  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura();if(LEVE){const cc=document.getElementById("conteudo");if(cc){cc.classList.add("grf");gd.leve=true}}}else{gd=null;return}}
   arrasto=Date.now();e.preventDefault();gd.px=t.clientX;gd.py=t.clientY;
   if(!gd.raf)gd.raf=requestAnimationFrame(quadro)},{passive:false});
 /* rastreamento fino: onde o celular oferece, usa os pontos previstos/intermediários do dedo */
@@ -5083,9 +5118,9 @@ document.addEventListener("pointermove",e=>{if(!gd||gd.modo!=="g"||e.pointerType
   let p=null;if(e.getPredictedEvents){const pr=e.getPredictedEvents();if(pr.length)p=pr[pr.length-1]}
   if(!p&&e.getCoalescedEvents){const co=e.getCoalescedEvents();if(co.length)p=co[co.length-1]}
   if(p){gd.pp=[p.clientX,p.clientY];gd.ppt=Date.now()}},{passive:true});
-document.addEventListener("touchend",()=>{if(!gd)return;if(gd.raf)cancelAnimationFrame(gd.raf);if(gd.modo==="g"&&gd.px!=null){const rf=faixa(gd.px,gd.py);if(rf)gd.r=rf}const g=gd;gd=null;prever(null);if(g.modo==="g")arrasto=Date.now();
-  if(g.modo==="g"&&g.r&&!g.r.collapsed)confirmar(document.getElementById("conteudo"),g.r)},{passive:true});
-document.addEventListener("touchcancel",()=>{gd=null;prever(null)},{passive:true});
+document.addEventListener("touchend",()=>{if(!gd)return;if(gd.raf)cancelAnimationFrame(gd.raf);if(gd.modo==="g"&&gd.px!=null){const rf=faixa(gd.px,gd.py);if(rf)gd.r=rf}const g=gd;gd=null;{const cc=document.getElementById("conteudo");if(cc)cc.classList.remove("grf")}prever(null);if(g.modo==="g")arrasto=Date.now();
+  if(g.modo==="g"&&g.r&&!g.r.collapsed)confirmar(document.getElementById("conteudo"),g.r,g.py)},{passive:true});
+document.addEventListener("touchcancel",()=>{gd=null;prever(null);const cc=document.getElementById("conteudo");if(cc)cc.classList.remove("grf")},{passive:true});
 /* no computador: arrastar o mouse e soltar grifa na hora */
 document.addEventListener("mouseup",e=>{if(e.target.closest&&e.target.closest("#hlb,#nb"))return;if(Date.now()-ultToque<1000)return;setTimeout(()=>{
   const sel=getSelection(),cont=document.getElementById("conteudo");
@@ -5104,7 +5139,7 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#hlb")||e.target.closest("#nbed"))return;
   const m=e.target.closest("mark.hl");
   if(m&&!e.target.closest(".w,.r")&&window.getSelection().isCollapsed){
-    const g=m.dataset.g.split("-").map(Number),node=m.firstChild||m,sec=secaoDe(node),ref=versoDe(node,sec);balao(g,"",sec,ref);
+    const g=m.dataset.g.split("-").map(Number),cc=document.getElementById("conteudo"),rg=rangeDe(cc,g[0],g[1]),node=rg?rg.startContainer:(m.firstChild||m),sec=secaoDe(node),ref=rg?refDe(rg,sec):versoDe(node,sec);balao(g,rg?textoDe(rg):"",sec,ref,e.clientY);
   }else if(hlb.dataset.m==="del")esconderB();
 },true);
 /* leitura */
