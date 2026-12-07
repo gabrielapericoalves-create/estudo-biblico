@@ -5067,14 +5067,15 @@ document.addEventListener("touchstart",e=>{gd=null;const cont=document.getElemen
   if(!cont||!nb.hidden||e.touches.length!==1)return;const t=e.touches[0],el=e.target;
   if(!cont.contains(el)||(el.closest&&el.closest(NAO)))return;
   const c=caretEm(t.clientX,t.clientY);if(!c||!cont.contains(c[0])||c[0].nodeType!==3)return;
-  gd={x:t.clientX,y:t.clientY,c,modo:"?",r:null}},{passive:true});
+  gd={x:t.clientX,y:t.clientY,c,modo:"?",r:null,t0:performance.now()}},{passive:true});
 const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=caretEm(x,y);if(!gd||!c||!cont.contains(c[0]))return null;
   const r=document.createRange();try{r.setStart(gd.c[0],gd.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(gd.c[0],gd.c[1])}}catch(_){return null}
   palavras(r);return r};
 /* o desenho acompanha o ritmo da tela (um cálculo por quadro) */
 const quadro=()=>{if(!gd)return;gd.raf=0;const p=gd.pp&&Date.now()-gd.ppt<60?gd.pp:[gd.px,gd.py];const r=faixa(p[0],p[1]);if(r){gd.r=r;prever(r)}};
 document.addEventListener("touchmove",e=>{if(!gd)return;const t=e.touches[0],dx=t.clientX-gd.x,dy=t.clientY-gd.y;
-  if(gd.modo==="?"){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura()}else{gd=null;return}}
+  /* dedo que já sai andando = grifo (3 px no 1º terço de segundo); dedo parado = segurar para narrar (o tremor não grifa) */
+  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura()}else{gd=null;return}}
   arrasto=Date.now();e.preventDefault();gd.px=t.clientX;gd.py=t.clientY;
   if(!gd.raf)gd.raf=requestAnimationFrame(quadro)},{passive:false});
 /* rastreamento fino: onde o celular oferece, usa os pontos previstos/intermediários do dedo */
@@ -5218,7 +5219,7 @@ const desenharNarr=()=>{const bar=document.getElementById("narr");if(!bar){desen
   bar.innerHTML=(e==="parado"?'<button type="button" class="pri" data-n="play">Narração</button>':
     (e==="tocando"?'<button type="button" class="pri" data-n="pause">Pausar</button>':'<button type="button" class="pri" data-n="resume">Continuar</button>')+'<button type="button" data-n="stop">Parar</button>')+
     `<select data-n="vel" aria-label="Velocidade">${["0.85","1","1.15","1.3"].map(x=>`<option value="${x}"${x===vel?" selected":""}>${x.replace(".",",")}×</option>`).join("")}</select>`+
-    '<small>Segure o dedo 1 segundo numa palavra para narrar a partir dela.</small>'};desenharFlut()};
+    '<small>Segure o dedo 1,5 segundo numa palavra para narrar a partir dela.</small>'};desenharFlut()};
 document.addEventListener("click",e=>{const b=e.target.closest("#narr button");if(!b)return;const a=b.dataset.n;
   if(a==="play")iniciar(0);else if(a==="pause")narPausar();else if(a==="resume")narRetomar();else if(a==="stop")narParar()});
 document.addEventListener("change",e=>{const s=e.target.closest("#narr select");if(!s)return;
@@ -5241,7 +5242,7 @@ const fimF=e=>{if(!arF)return;const m=arF.mov;arF=null;narf.classList.remove("ar
 narf.addEventListener("pointerup",fimF);narf.addEventListener("pointercancel",fimF);
 narf.addEventListener("click",e=>{e.preventDefault();if(e.detail===0){if(nar.estado==="tocando")narPausar();else if(nar.estado==="pausado")narRetomar()}});
 window.addEventListener("resize",()=>{if(narf.style.left){const r=narf.getBoundingClientRect();porF(r.left,r.top)}});
-/* segurar 1 segundo: botão “Narrar daqui” */
+/* segurar 1,5 segundo: botão “Narrar daqui” */
 const narb=document.getElementById("narb");let segura=null,ultToque=0;
 const segIndice=(node,off)=>{const bs=blocos();const bi=bs.findIndex(b=>b.contains(node.nodeType===3?node.parentElement:node));if(bi<0)return null;
   const {t,mapa}=textoBloco(bs[bi]);let pos=0;for(const [n,p] of mapa){if(n===node){pos=p+off;break}}
@@ -5256,7 +5257,7 @@ const abrirNarb=(x,y,node,off)=>{const cont=document.getElementById("conteudo");
   narb.onclick=()=>{narb.hidden=true;nar.segs=segs;const o=segIndice(node,off);if(o)iniciar(o.k,o.segs)}};
 const comecaSegura=(x,y,alvo)=>{clearTimeout(segura&&segura.t);segura=null;const cont=document.getElementById("conteudo");
   if(!cont||!cont.contains(alvo)||alvo.closest(EXCB+",.w,.r,a,#hlb"))return;const c=caretEm(x,y);if(!c||!cont.contains(c[0]))return;
-  segura={x,y,c,t:setTimeout(()=>{const s=segura;segura=null;if(s){gd=null;prever(null);tap1=null;abrirNarb(s.x,s.y,s.c[0],s.c[1])}},1000)}};
+  segura={x,y,c,t:setTimeout(()=>{const s=segura;segura=null;if(s){gd=null;prever(null);tap1=null;abrirNarb(s.x,s.y,s.c[0],s.c[1])}},1500)}};
 const soltaSegura=()=>{if(segura){clearTimeout(segura.t);segura=null}};
 document.addEventListener("touchstart",e=>{if(!narb.hidden&&!e.target.closest("#narb"))narb.hidden=true;if(e.touches.length!==1){soltaSegura();return}
   const t=e.touches[0];comecaSegura(t.clientX,t.clientY,e.target)},{passive:true});
