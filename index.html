@@ -149,11 +149,21 @@ footer{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);pa
 @media(prefers-reduced-motion:no-preference){.view{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 .sd{padding-top:28px;border-top:1px solid #e6dccb;margin-top:28px}.sdv{text-align:center;margin:18px 0 8px}
 html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}::highlight(gp){background:#fff4b8}
+.narr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.narr button{font:600 15px/1 "Source Serif 4",serif;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.narr button.pri{background:var(--ink);color:#fafafa;border-color:var(--ink)}
+.narr select{font:15px "Source Serif 4",serif;min-height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);padding:0 8px;max-width:100%}
+.narr .vz{flex:1 1 160px}.narr small{flex-basis:100%;color:var(--mute);font-size:13px;line-height:1.35}
+#art{position:relative}#art>#conteudo{position:relative;z-index:1}#narl{position:absolute;z-index:0;background:rgba(143,130,104,.22);border-radius:6px;pointer-events:none;transition:top .18s ease,left .18s ease,width .18s ease}
+#narf{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:70;width:58px;height:58px;border-radius:50%;border:1px solid rgba(143,130,104,.35);background:#e3e0db;color:var(--ink);font:700 20px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(50,29,21,.22);cursor:grab;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}#narf.arr{cursor:grabbing;box-shadow:0 10px 26px rgba(50,29,21,.32)}
+#narf[hidden]{display:none}
+@media (pointer:coarse){#conteudo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#conteudo.selec{-webkit-user-select:text;user-select:text}}
+#narb{position:absolute;z-index:60;font:600 15px/1 "Source Serif 4",serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--ink);color:#fafafa;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
 </style></head><body>
 
 <div class="top"><div class="wrap">
-  <a class="brand" href="#inicio">Estudo Bíblico</a>
-  <nav class="navb"><a class="btn hide-s" href="#inicio">Início</a><a class="btn" href="#notas">Anotações</a><a class="btn pri" href="#jo-1">Começar</a></nav>
+  <a class="btn" href="#inicio">Início</a>
+  <nav class="navb"><a class="btn" href="#notas">Anotações</a><a class="btn pri" href="#jo-1" id="comecar">Começar</a></nav>
 </div></div>
 
 <main>
@@ -188,6 +198,8 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
 
 <div id="pop" role="dialog" aria-live="polite" hidden></div>
 <div id="hlb" hidden></div>
+<button type="button" id="narb" hidden>▶ Narrar daqui</button>
+<button type="button" id="narf" hidden aria-label="Pausar narração">❚❚</button>
 <div id="nb" hidden role="dialog" aria-modal="true" aria-labelledby="nbt"><div class="nbx">
   <div class="nbh"><div><div class="nbk" id="nbk">Anotações</div><b id="nbt"></b></div><button class="btn" id="nbf" type="button">Fechar</button></div>
   <div id="nbed" contenteditable="true" role="textbox" aria-multiline="true" data-ph="Escreva aqui as suas anotações…"></div>
@@ -4911,7 +4923,8 @@ const balao=(g,txt,sec,ref)=>{const ms=document.querySelectorAll(`mark.hl[data-g
     if(a.dataset.a==="n")anotar(txt||[...ms].map(z=>z.textContent).join(" "),sec,ref);
     else{grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1]));salvarG();regrifar()}}};
 /* grifo: passar o dedo no texto grifa na hora e mostra as opções */
-const caretEm=(x,y)=>{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?[r.startContainer,r.startOffset]:null}
+const caretEm=(x,y)=>{const cc=document.getElementById("conteudo"),liga=cc&&!cc.classList.contains("selec");if(liga)cc.classList.add("selec");try{return caretEm0(x,y)}finally{if(liga)cc.classList.remove("selec")}};
+const caretEm0=(x,y)=>{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?[r.startContainer,r.startOffset]:null}
   if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p?[p.offsetNode,p.offset]:null}return null};
 const NAO=".w,.r,button,summary,a,input,textarea,mark.hl,#hlb,.ja,.dh";
 const confirmar=(cont,r)=>{const txt=r.toString();if(!txt.trim())return;
@@ -4952,7 +4965,7 @@ document.addEventListener("touchend",()=>{if(!gd)return;if(gd.raf)cancelAnimatio
   if(g.modo==="g"&&g.r&&!g.r.collapsed)confirmar(document.getElementById("conteudo"),g.r)},{passive:true});
 document.addEventListener("touchcancel",()=>{gd=null;prever(null)},{passive:true});
 /* no computador: arrastar o mouse e soltar grifa na hora */
-document.addEventListener("mouseup",e=>{if(e.target.closest&&e.target.closest("#hlb,#nb"))return;setTimeout(()=>{
+document.addEventListener("mouseup",e=>{if(e.target.closest&&e.target.closest("#hlb,#nb"))return;if(Date.now()-ultToque<1000)return;setTimeout(()=>{
   const sel=getSelection(),cont=document.getElementById("conteudo");
   if(!sel||sel.isCollapsed||!sel.rangeCount||!cont||!nb.hidden)return;const r=sel.getRangeAt(0);
   if(!cont.contains(r.commonAncestorContainer))return;confirmar(cont,r)},30)});
@@ -4978,7 +4991,7 @@ const abrirDia=(lv,n)=>{
   const t=document.getElementById(lv==="jo"?"t-"+n:`t-${lv}-${n}`);
   if(!t){ir("plano");return}
   livroAtual=lv;livro=lv;
-  art.innerHTML="";const cont=document.createElement("div");cont.id="conteudo";t.childNodes.forEach(c=>cont.appendChild(c.cloneNode(true)));art.appendChild(cont);diaAtual=n;aplicarGrifos();
+  art.innerHTML="";const cont=document.createElement("div");cont.id="conteudo";t.childNodes.forEach(c=>cont.appendChild(c.cloneNode(true)));art.appendChild(cont);diaAtual=n;aplicarGrifos();{const nb_=document.createElement("div");nb_.className="narr";nb_.id="narr";art.insertBefore(nb_,cont);desenharNarr();if(nar.estado!=="parado"&&nar.segs[nar.i])marcarB(nar.segs[nar.i].b)}
   const num=cont.querySelector(".dh .num");if(num)num.dataset.c=rotCaps(lv,n);
   const h=cont.querySelectorAll("h2");
   const nbt=(k,rot)=>{const b=document.createElement("button");b.type="button";b.className="nbtn";b.dataset.k=k;b.setAttribute("aria-label","Anotações · "+rot);return b};
@@ -5003,10 +5016,150 @@ const irVerso=(c,v)=>{
   window.scrollTo(0,alvo.getBoundingClientRect().top+window.scrollY-110);
   alvo.classList.add("alvo");setTimeout(()=>alvo.classList.remove("alvo"),2600);
 };
+/* ===== narração ===== */
+const SS=window.speechSynthesis;
+const LIV={"Mc":"Marcos","Mt":"Mateus","Lc":"Lucas","Jo":"João","At":"Atos","Rm":"Romanos","Hb":"Hebreus","Ap":"Apocalipse","Gn":"Gênesis","Êx":"Êxodo","Ex":"Êxodo","Lv":"Levítico","Nm":"Números","Dt":"Deuteronômio","Js":"Josué","Jz":"Juízes","Rt":"Rute","1Sm":"primeiro Samuel","2Sm":"segundo Samuel","1Rs":"primeiro Reis","2Rs":"segundo Reis","1Cr":"primeiro Crônicas","2Cr":"segundo Crônicas","Ed":"Esdras","Ne":"Neemias","Et":"Ester","Jó":"Jó","Sl":"Salmo","Pv":"Provérbios","Ec":"Eclesiastes","Ct":"Cânticos","Is":"Isaías","Jr":"Jeremias","Lm":"Lamentações","Ez":"Ezequiel","Dn":"Daniel","Os":"Oseias","Jl":"Joel","Am":"Amós","Ob":"Obadias","Jn":"Jonas","Mq":"Miqueias","Na":"Naum","Hc":"Habacuque","Sf":"Sofonias","Ag":"Ageu","Zc":"Zacarias","Ml":"Malaquias"};
+const NOMESL=["Marcos","Mateus","Lucas","João","Atos","Romanos","Hebreus","Apocalipse","Gênesis","Êxodo","Levítico","Números","Deuteronômio","Josué","Juízes","Rute","1 Samuel","2 Samuel","1 Reis","2 Reis","1 Crônicas","2 Crônicas","Esdras","Neemias","Ester","Jó","Salmos","Salmo","Provérbios","Eclesiastes","Isaías","Jeremias","Lamentações","Ezequiel","Daniel","Oseias","Joel","Amós","Jonas","Miqueias","Naum","Habacuque","Sofonias","Ageu","Zacarias","Malaquias"];
+const nomeL=b=>{if(LIV[b])return LIV[b];const m=b.match(/^([12]) (.+)$/);return m?(m[1]==="1"?"primeiro ":"segundo ")+m[2]:b};
+const altL=Object.keys(LIV).concat(NOMESL).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+const RX_REF=new RegExp("(?<![\\p{L}\\d])("+altL+")\\s?(\\d+)\\.(\\d+)(?:\\s?[-–]\\s?(\\d+)(?:\\.(\\d+))?)?(?:,\\s?(\\d+))?","giu");
+const capt=b=>{const k=Object.keys(LIV).find(x=>x.toLowerCase()===b.toLowerCase());if(k)return k;const n=NOMESL.find(x=>x.toLowerCase()===b.toLowerCase());return n||b};
+const falaDe=t=>{t=t.replace(/[Ͱ-Ͽἀ-῿֐-׿יִ-ﭏ]+/g,"");
+  t=t.replace(RX_REF,(m,b,c,v,v2,v3,v4)=>{const n=nomeL(capt(b));
+    if(v3)return `${n} ${c}, versículo ${v}, até o capítulo ${v2}, versículo ${v3}`;
+    if(v2)return `${n} ${c}, versículos ${v} a ${v2}`;if(v4)return `${n} ${c}, versículos ${v} e ${v4}`;return `${n} ${c}, versículo ${v}`});
+  t=t.replace(/\bvv?\.\s?(\d+)\s?[-–]\s?(\d+)/g,"versículos $1 a $2").replace(/\bv\.\s?(\d+)/g,"versículo $1")
+   .replace(/\ba\.\s?C\./g,"antes de Cristo").replace(/\bd\.\s?C\./g,"depois de Cristo")
+   .replace(/[·•]/g,". ").replace(/↔/g," e ").replace(/[→←]/g," ").replace(/[\[\]]/g,"")
+   .replace(/\(\s*[,;·\s]*\)/g,"").replace(/[“”«»"]/g,"").replace(/\s{2,}/g," ").trim();
+  return /\p{L}/u.test(t)?t:""};
+const SELB=".dh .tit,.dh .refs,h2,h3,p,li,.gl>div,.ja .jak,.ja .jal";
+const EXCB=".tog,.orig,summary,button,.pager,.nbtn,sup";
+const blocos=()=>{const c=document.getElementById("conteudo");if(!c)return[];
+  const a=[...c.querySelectorAll(SELB)].filter(e=>!e.closest(EXCB));return a.filter(e=>!a.some(o=>o!==e&&o.contains(e)))};
+const textoBloco=b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(EXCB)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n,t="",rot=null;const mapa=[];const ROT=".gl>div>b,.medt,.jak,.relt";
+  while(n=w.nextNode()){const r=n.parentElement.closest(ROT);if(rot&&r!==rot&&t&&!/[.!?:]\s*$/.test(t))t+=". ";rot=r;mapa.push([n,t.length]);t+=n.data}return {t,mapa}};
+const frases=t=>{const out=[];const re=/(?:[^.!?…]|\.(?=\d))*?[.!?…]+["”’»)]*(?=\s+[^a-zà-ú\d]|\s*$)|(?:[^.!?…]|\.(?=\d))+$/gu;let m,ult=0;
+  const pedaco=(a,b)=>{let x=a;while(b-x>260){let k=t.lastIndexOf(", ",x+240);if(k<=x+60)k=t.lastIndexOf(" ",x+240);if(k<=x)break;out.push([x,k+1]);x=k+1}if(t.slice(x,b).trim())out.push([x,b])};
+  while((m=re.exec(t))&&m[0]){pedaco(ult,m.index+m[0].length);ult=m.index+m[0].length;if(re.lastIndex===m.index)re.lastIndex++}
+  if(ult<t.length&&t.slice(ult).trim())pedaco(ult,t.length);return out};
+const montar=()=>{const segs=[];blocos().forEach((b,i)=>{const {t}=textoBloco(b);for(const [a,z] of frases(t)){const f=falaDe(t.slice(a,z));if(f)segs.push({b:i,a,z,f,raw:t.slice(a,z)})}});return segs};
+/* voz feminina em português */
+const FEM=/luciana|francisca|fernanda|vit[óo]ria|victoria|maria|helena|thalita|leila|raquel|yara|camila|joana|catarina|brenda|elza|giovanna|let[íi]cia|manuela|lu[íi]sa|ana\b|female|feminina|mulher|google portugu[êe]s do brasil/i;
+const MASC=/felipe|daniel|ricardo|ant[ôo]nio|f[áa]bio|donato|j[úu]lio|humberto|nicolau|val[ée]rio|duarte|male\b|masculin/i;
+const BOA=/premium|enhanced|aprimorad|natural|neural|online|siri/i;
+const vozes=()=>(SS?SS.getVoices():[]).filter(v=>/^pt/i.test(v.lang));
+const nota=v=>(FEM.test(v.name)?20:0)-(MASC.test(v.name)?30:0)+(BOA.test(v.name)?6:0)+(/pt[-_]BR/i.test(v.lang)?4:0)+(v.localService?1:0);
+const lerP=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},grvP=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const vozEscolhida=()=>{const vs=vozes();return vs.slice().sort((a,b)=>nota(b)-nota(a)||(/luciana/i.test(b.name)-/luciana/i.test(a.name)))[0]||null};
+const nar={segs:[],i:0,estado:"parado",u:null,ref:""};
+const posNo=(mapa,pos)=>{for(let i=0;i<mapa.length;i++){const [n,p]=mapa[i];if(pos<=p+n.data.length&&(pos>=p||i===0))return [n,Math.max(0,Math.min(n.data.length,pos-p))];if(pos<p)return [n,0]}const u=mapa[mapa.length-1];return u?[u[0],u[0].data.length]:null};
+/* marcação da linha que está sendo narrada (fica atrás do texto: não atrapalha grifar nem tocar) */
+const linhaEl=()=>{const art=document.getElementById("art");if(!art)return null;let d=document.getElementById("narl");
+  if(!d||d.parentNode!==art){d=document.createElement("div");d.id="narl";d.hidden=true;art.prepend(d)}return d};
+const desmarcar=()=>{nar.rg=null;const d=document.getElementById("narl");if(d)d.hidden=true;document.querySelectorAll("[data-lendo]").forEach(e=>e.removeAttribute("data-lendo"))};
+const marcarB=sg=>{desmarcar();const b=blocos()[sg.b];if(!b)return;const {mapa}=textoBloco(b),a=posNo(mapa,sg.a),z=posNo(mapa,sg.z);
+  if(!a||!z)return;try{const r=document.createRange();r.setStart(a[0],a[1]);r.setEnd(z[0],z[1]);nar.rg=r;nar.mapa=mapa;nar.sg=sg;nar.bEl=b;nar.t0=performance.now();nar.ci=null;linhaLoop()}catch(e){}};
+const linhasDe=r=>{const ls=[];for(const q of r.getClientRects()){if(q.width<1||q.height<1)continue;const l=ls.find(x=>Math.abs(x.top-q.top)<q.height*0.5);
+  if(l){l.left=Math.min(l.left,q.left);l.right=Math.max(l.right,q.right);l.bottom=Math.max(l.bottom,q.bottom)}else ls.push({top:q.top,bottom:q.bottom,left:q.left,right:q.right})}
+  return ls.sort((x,y)=>x.top-y.top)};
+let linhaRaf=0;
+function linhaLoop(){cancelAnimationFrame(linhaRaf);const passo=()=>{const d=linhaEl(),sg=nar.sg;if(!d||!nar.rg||!sg){if(d)d.hidden=true;return}
+  /* recalcula a cada quadro: grifos e anotações podem ter mudado o texto por dentro */
+  if(!nar.bEl||!nar.bEl.isConnected)nar.bEl=blocos()[sg.b];const bb=nar.bEl;if(!bb){d.hidden=true;return}
+  nar.mapa=textoBloco(bb).mapa;let r;try{const a0=posNo(nar.mapa,sg.a),z0=posNo(nar.mapa,sg.z);r=document.createRange();r.setStart(a0[0],a0[1]);r.setEnd(z0[0],z0[1])}catch(e){d.hidden=true;return}
+  const ls=linhasDe(r);if(!ls.length){d.hidden=true;return}
+  let fr;if(nar.ci!=null)fr=nar.ci/Math.max(1,sg.f.length);else{const el=nar.estado==="tocando"?(performance.now()-nar.t0)/1000:(nar.tp||0);fr=el*14*parseFloat(lerP("eb-vel","1"))/Math.max(1,sg.f.length)}
+  fr=Math.max(0,Math.min(0.999,fr));
+  /* que linha contém o caractere correspondente */
+  let k=0;try{const raw=sg.raw||"",p=Math.floor(fr*raw.length);let q=p;while(q<raw.length-1&&/\s/.test(raw[q]))q++;
+    const a=posNo(nar.mapa,sg.a+q),z=posNo(nar.mapa,sg.a+q+1);const cr=document.createRange();cr.setStart(a[0],a[1]);cr.setEnd(z[0],z[1]);const qq=cr.getClientRects()[0];
+    if(qq){const c=qq.top+qq.height/2;k=ls.findIndex(l=>c>=l.top-2&&c<=l.bottom+2);if(k<0)k=0}}catch(e){k=Math.min(ls.length-1,Math.floor(fr*ls.length))}
+  const L=ls[k],ar=document.getElementById("art").getBoundingClientRect();
+  d.style.left=(L.left-ar.left-4)+"px";d.style.top=(L.top-ar.top-2)+"px";d.style.width=(L.right-L.left+8)+"px";d.style.height=(L.bottom-L.top+4)+"px";d.hidden=false;
+  if(nar.estado==="tocando")linhaRaf=requestAnimationFrame(passo)};linhaRaf=requestAnimationFrame(passo)}
+window.addEventListener("resize",()=>{if(nar.rg)linhaLoop()});
+const falar=i=>{if(!SS)return;nar.i=i;if(i>=nar.segs.length){narParar();return}
+  const sg=nar.segs[i],u=new SpeechSynthesisUtterance(sg.f),v=vozEscolhida();if(v){u.voice=v;u.lang=v.lang}else u.lang="pt-BR";
+  u.rate=parseFloat(lerP("eb-vel","1"));u.pitch=1;nar.u=u;
+  u.onend=()=>{if(nar.u!==u||nar.estado!=="tocando")return;falar(i+1)};
+  u.onerror=e=>{if(nar.u!==u||nar.estado!=="tocando")return;if(e.error==="interrupted"||e.error==="canceled")return;falar(i+1)};
+  u.onboundary=ev=>{if(nar.u===u&&ev.name!=="sentence")nar.ci=ev.charIndex};
+  marcarB(sg);SS.speak(u)};
+const iniciar=(i,lista)=>{if(!SS){alertaSemVoz();return}SS.cancel();nar.segs=lista||montar();nar.ref=location.hash;nar.estado="tocando";desenharNarr();setTimeout(()=>falar(Math.max(0,i||0)),80)};
+const narPausar=()=>{if(nar.estado!=="tocando")return;nar.tp=(performance.now()-(nar.t0||0))/1000;nar.estado="pausado";nar.u=null;SS.cancel();desenharNarr()};
+const narRetomar=()=>{if(nar.estado!=="pausado")return;nar.estado="tocando";desenharNarr();setTimeout(()=>falar(nar.i),80)};
+function narParar(){if(nar.estado==="parado")return;nar.estado="parado";nar.u=null;if(SS)SS.cancel();desmarcar();desenharNarr()}
+const alertaSemVoz=()=>{const n=document.querySelector(".narr small");if(n)n.textContent="Este navegador não oferece voz para narração."};
+const desenharNarr=()=>{const bar=document.getElementById("narr");if(!bar){desenharFlut();return}const e=nar.estado;{
+  const vs=vozes(),atual=vozEscolhida(),vel=lerP("eb-vel","1");
+  bar.innerHTML=(e==="parado"?'<button type="button" class="pri" data-n="play">▶ Narração</button>':
+    (e==="tocando"?'<button type="button" class="pri" data-n="pause">❚❚ Pausar</button>':'<button type="button" class="pri" data-n="resume">▶ Continuar</button>')+'<button type="button" data-n="stop">■ Parar</button>')+
+    `<select data-n="vel" aria-label="Velocidade">${["0.85","1","1.15","1.3"].map(x=>`<option value="${x}"${x===vel?" selected":""}>${x.replace(".",",")}×</option>`).join("")}</select>`+
+    '<small>Segure o dedo 3 segundos numa palavra para narrar a partir dela.</small>'};desenharFlut()};
+document.addEventListener("click",e=>{const b=e.target.closest("#narr button");if(!b)return;const a=b.dataset.n;
+  if(a==="play")iniciar(0);else if(a==="pause")narPausar();else if(a==="resume")narRetomar();else if(a==="stop")narParar()});
+document.addEventListener("change",e=>{const s=e.target.closest("#narr select");if(!s)return;
+  if(s.dataset.n==="vel")grvP("eb-vel",s.value);
+  if(nar.estado==="tocando"){nar.u=null;SS.cancel();setTimeout(()=>falar(nar.i),80)}});
+if(SS&&"onvoiceschanged" in SS)SS.addEventListener("voiceschanged",desenharNarr);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&nar.estado==="tocando"&&SS&&!SS.speaking&&!SS.pending)setTimeout(()=>falar(nar.i),300)});
+const narf=document.getElementById("narf");
+function desenharFlut(){if(!narf)return;const e=nar.estado;narf.hidden=e==="parado";narf.textContent=e==="tocando"?"❚❚":"▶";narf.setAttribute("aria-label",e==="tocando"?"Pausar narração":"Continuar narração")}
+/* o botão pode ser arrastado para qualquer lugar; um toque pausa/continua */
+const clampF=(x,y)=>{const w=narf.offsetWidth||58,h=narf.offsetHeight||58,vw=innerWidth,vh=innerHeight;return [Math.max(8,Math.min(x,vw-w-8)),Math.max(8,Math.min(y,vh-h-8))]};
+const porF=(x,y)=>{const [a,b]=clampF(x,y);narf.style.left=a+"px";narf.style.top=b+"px";narf.style.right="auto";narf.style.bottom="auto"};
+(()=>{try{const p=JSON.parse(localStorage.getItem("eb-narf")||"null");if(p)requestAnimationFrame(()=>porF(p[0]*innerWidth,p[1]*innerHeight))}catch(e){}})();
+let arF=null;
+narf.addEventListener("pointerdown",e=>{const r=narf.getBoundingClientRect();arF={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,mov:false};try{narf.setPointerCapture(e.pointerId)}catch(_){}});
+narf.addEventListener("pointermove",e=>{if(!arF)return;if(!arF.mov&&Math.hypot(e.clientX-arF.x,e.clientY-arF.y)<8)return;arF.mov=true;narf.classList.add("arr");porF(e.clientX-arF.dx,e.clientY-arF.dy)});
+const fimF=e=>{if(!arF)return;const m=arF.mov;arF=null;narf.classList.remove("arr");
+  if(m){const r=narf.getBoundingClientRect();try{localStorage.setItem("eb-narf",JSON.stringify([r.left/innerWidth,r.top/innerHeight]))}catch(_){}}
+  else if(e.type==="pointerup"){if(nar.estado==="tocando")narPausar();else if(nar.estado==="pausado")narRetomar()}};
+narf.addEventListener("pointerup",fimF);narf.addEventListener("pointercancel",fimF);
+narf.addEventListener("click",e=>{e.preventDefault();if(e.detail===0){if(nar.estado==="tocando")narPausar();else if(nar.estado==="pausado")narRetomar()}});
+window.addEventListener("resize",()=>{if(narf.style.left){const r=narf.getBoundingClientRect();porF(r.left,r.top)}});
+/* segurar 3 segundos: botão “Narrar daqui” */
+const narb=document.getElementById("narb");let segura=null,ultToque=0;
+const segIndice=(node,off)=>{const bs=blocos();const bi=bs.findIndex(b=>b.contains(node.nodeType===3?node.parentElement:node));if(bi<0)return null;
+  const {t,mapa}=textoBloco(bs[bi]);let pos=0;for(const [n,p] of mapa){if(n===node){pos=p+off;break}}
+  if(!nar.segs.length||nar.estado==="parado")nar.segs=montar();
+  let k=nar.segs.findIndex(s=>s.b===bi&&pos<s.z);if(k<0){k=nar.segs.findIndex(s=>s.b>=bi);return {k:k<0?0:k,segs:nar.segs}}
+  const sg=nar.segs[k];let p=Math.max(sg.a,pos);while(p>sg.a&&LT.test(t[p-1]))p--;while(p<sg.z&&/\s/.test(t[p]))p++;
+  if(p>sg.a){const f=falaDe(t.slice(p,sg.z));const segs=nar.segs.slice();if(f)segs[k]={b:bi,a:p,z:sg.z,f,raw:t.slice(p,sg.z)};else k++;return {k,segs}}
+  return {k,segs:nar.segs}};
+const abrirNarb=(x,y,node,off)=>{const cont=document.getElementById("conteudo");if(!cont||!cont.contains(node))return;
+  const segs=montar();nar.segsTmp=segs;narb.hidden=false;const bw=narb.offsetWidth,vw=document.documentElement.clientWidth;
+  narb.style.left=(Math.max(12,Math.min(x-bw/2,vw-bw-12))+window.scrollX)+"px";narb.style.top=(y+window.scrollY+28)+"px";
+  narb.onclick=()=>{narb.hidden=true;nar.segs=segs;const o=segIndice(node,off);if(o)iniciar(o.k,o.segs)}};
+const comecaSegura=(x,y,alvo)=>{clearTimeout(segura&&segura.t);segura=null;const cont=document.getElementById("conteudo");
+  if(!cont||!cont.contains(alvo)||alvo.closest(EXCB+",.w,.r,a,#hlb"))return;const c=caretEm(x,y);if(!c||!cont.contains(c[0]))return;
+  segura={x,y,c,t:setTimeout(()=>{const s=segura;segura=null;if(s)abrirNarb(s.x,s.y,s.c[0],s.c[1])},3000)}};
+const soltaSegura=()=>{if(segura){clearTimeout(segura.t);segura=null}};
+document.addEventListener("touchstart",e=>{if(!narb.hidden&&!e.target.closest("#narb"))narb.hidden=true;if(e.touches.length!==1){soltaSegura();return}
+  const t=e.touches[0];comecaSegura(t.clientX,t.clientY,e.target)},{passive:true});
+document.addEventListener("touchmove",e=>{if(!segura)return;const t=e.touches[0];if(Math.hypot(t.clientX-segura.x,t.clientY-segura.y)>12)soltaSegura()},{passive:true});
+document.addEventListener("touchend",()=>{ultToque=Date.now();soltaSegura()},{passive:true});
+let tap1=null;
+const toqueDuplo=(x,y)=>{const cont=document.getElementById("conteudo");if(!cont)return;const c=caretEm(x,y);if(!c||!cont.contains(c[0])||c[0].nodeType!==3)return;
+  cont.classList.add("selec");const r=document.createRange();r.setStart(c[0],c[1]);r.setEnd(c[0],c[1]);palavras(r);if(r.collapsed){cont.classList.remove("selec");return}
+  const s=getSelection();s.removeAllRanges();s.addRange(r)};
+document.addEventListener("touchend",e=>{const t=e.changedTouches[0];if(!t)return;const el=e.target;const cont=document.getElementById("conteudo");
+  if(!cont||!cont.contains(el)||el.closest(EXCB+",.w,.r,a,mark.hl")){tap1=null;return}
+  const now=Date.now();if(tap1&&now-tap1.t<350&&Math.hypot(t.clientX-tap1.x,t.clientY-tap1.y)<30){tap1=null;e.preventDefault&&0;setTimeout(()=>toqueDuplo(t.clientX,t.clientY),0)}
+  else tap1={t:now,x:t.clientX,y:t.clientY}},{passive:true});
+document.addEventListener("selectionchange",()=>{const s=getSelection();if((!s||s.isCollapsed)){const c=document.getElementById("conteudo");if(c)c.classList.remove("selec")}});
+/* touchcancel não cancela: o iPhone pode assumir o toque para a seleção dele, e o dedo continua parado */
+document.addEventListener("mousedown",e=>{if(e.button!==0||Date.now()-ultToque<1000)return;if(!narb.hidden&&!e.target.closest("#narb"))narb.hidden=true;comecaSegura(e.clientX,e.clientY,e.target)});
+document.addEventListener("mousemove",e=>{if(segura&&Math.hypot(e.clientX-segura.x,e.clientY-segura.y)>12)soltaSegura()});
+document.addEventListener("mouseup",soltaSegura);
+document.addEventListener("scroll",()=>{if(segura)soltaSegura()},{passive:true});
 let rotaAnt="";
 const rota=()=>{
   if(Date.now()-arrasto<900&&/^(dia-|d-|[a-z]{2}-\d)/.test(rotaAnt)&&!/^(dia-|d-|[a-z]{2}-\d)/.test(location.hash.slice(1))){arrasto=0;try{history.pushState(null,"","#"+rotaAnt)}catch(e){}return}
   rotaAnt=location.hash.slice(1);
+  narParar();narb.hidden=true;setTimeout(()=>{if(typeof salvarUlt==="function")salvarUlt()},400);
   fechar();esconderB();fecharNota();
   const h=location.hash.slice(1),m=h.match(/^dia-(\d+)$/),d=h.match(/^d-([a-z]{2})-(\d+)$/),c=h.match(/^([a-z]{2})-(\d+)(?:\.(\d+))?$/);
   const home=document.getElementById("v-home"),dia=document.getElementById("v-dia"),vn=document.getElementById("v-notas");
@@ -5020,6 +5173,11 @@ const rota=()=>{
 };
 desenharLista();
 if(location.hash){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+/* lembrar onde a pessoa parou */
+let tUlt=null;const salvarUlt=()=>{if(document.getElementById("v-dia").hidden)return;grvP("eb-ultimo",JSON.stringify({h:location.hash.slice(1),y:Math.round(scrollY)}))};
+window.addEventListener("scroll",()=>{clearTimeout(tUlt);tUlt=setTimeout(salvarUlt,400)},{passive:true});
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("#comecar");if(!a)return;let u=null;try{u=JSON.parse(lerP("eb-ultimo","null"))}catch(_){}
+  if(!u||!u.h)return;e.preventDefault();e.stopImmediatePropagation();ir(u.h);setTimeout(()=>window.scrollTo(0,u.y||0),120)},true);
 /* navegação sem histórico: o gesto de voltar do celular não tira do estudo; volta-se pelo botão */
 function ir(h){h=String(h).replace(/^#/,"");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){location.replace("#"+h);return}rota()}
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;
