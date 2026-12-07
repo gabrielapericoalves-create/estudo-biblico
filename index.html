@@ -148,7 +148,7 @@ footer{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);pa
 @media(max-width:600px){body{font-size:16.5px}.dh .t{text-align:left}.navb .hide-s{display:none}.orig .gr{font-size:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.view{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 .sd{padding-top:28px;border-top:1px solid #e6dccb;margin-top:28px}.sdv{text-align:center;margin:18px 0 8px}
-#conteudo{touch-action:pan-y}::highlight(gp){background:#fff4b8}
+html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}::highlight(gp){background:#fff4b8}
 </style></head><body>
 
 <div class="top"><div class="wrap">
@@ -4883,6 +4883,8 @@ const aplicarGrifos=()=>{
 };
 const redesenhar=()=>{const y=window.scrollY;const open=[...document.querySelectorAll("#conteudo details")].map(d=>d.open);
   abrirDia(livroAtual,diaAtual);document.querySelectorAll("#conteudo details").forEach((d,i)=>d.open=!!open[i]);window.scrollTo(0,y)};
+const regrifar=()=>{const cont=document.getElementById("conteudo");if(!cont)return;
+  cont.querySelectorAll("mark.hl").forEach(m=>m.replaceWith(...m.childNodes));cont.normalize();aplicarGrifos()};
 /* de que parte e de qual versículo é um ponto do texto */
 const antes=(node,el)=>!!(el&&(node.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING));
 const secaoDe=node=>{const h=document.querySelectorAll("#conteudo h2");if(antes(node,h[1]))return"nt";if(antes(node,h[2]))return"at";return"nt"};
@@ -4907,31 +4909,46 @@ const balao=(g,txt,sec,ref)=>{const ms=document.querySelectorAll(`mark.hl[data-g
   posB(ms[0].getBoundingClientRect());
   hlb.onclick=ev=>{const a=ev.target.closest("button");if(!a)return;esconderB();
     if(a.dataset.a==="n")anotar(txt||[...ms].map(z=>z.textContent).join(" "),sec,ref);
-    else{grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1]));salvarG();redesenhar()}}};
+    else{grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1]));salvarG();regrifar()}}};
 /* grifo: passar o dedo no texto grifa na hora e mostra as opções */
 const caretEm=(x,y)=>{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?[r.startContainer,r.startOffset]:null}
   if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p?[p.offsetNode,p.offset]:null}return null};
 const NAO=".w,.r,button,summary,a,input,textarea,mark.hl,#hlb,.ja,.dh";
 const confirmar=(cont,r)=>{const txt=r.toString();if(!txt.trim())return;
   const node=r.startContainer,sec=secaoDe(node),ref=versoDe(node,sec);
-  const g=grifar(cont,r);getSelection().removeAllRanges();redesenhar();if(g)balao(g,txt,sec,ref)};
+  const g=grifar(cont,r);getSelection().removeAllRanges();regrifar();if(g)balao(g,txt,sec,ref)};
 const LT=/[\p{L}\p{M}\p{N}’'-]/u;
-const palavras=r=>{let n=r.startContainer,o=r.startOffset;if(n.nodeType===3){const t=n.textContent;while(o>0&&LT.test(t[o-1]))o--;r.setStart(n,o)}
-  n=r.endContainer;o=r.endOffset;if(n.nodeType===3){const t=n.textContent;while(o<t.length&&LT.test(t[o]))o++;r.setEnd(n,o)}};
-let gd=null;
+const BLK="p,li,h2,h3,h4,div,td,blockquote";
+const palavras=r=>{const bloco=n=>(n.nodeType===3?n.parentElement:n).closest(BLK)||document.getElementById("conteudo");
+  const tw=(b,n)=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);w.currentNode=n;return w};
+  let n=r.startContainer,o=r.startOffset;
+  if(n.nodeType===3){const w=tw(bloco(n),n);for(;;){const t=n.data;while(o>0&&LT.test(t[o-1]))o--;
+    if(o>0)break;const p=w.previousNode();if(!p||!p.data.length||!LT.test(p.data[p.data.length-1]))break;n=p;o=p.data.length}r.setStart(n,o)}
+  n=r.endContainer;o=r.endOffset;
+  if(n.nodeType===3){const w=tw(bloco(n),n);for(;;){const t=n.data;while(o<t.length&&LT.test(t[o]))o++;
+    if(o<t.length)break;const q=w.nextNode();if(!q||!q.data.length||!LT.test(q.data[0]))break;n=q;o=0}r.setEnd(n,o)}};
+let gd=null,arrasto=0;
 const prever=r=>{if(window.CSS&&CSS.highlights&&window.Highlight){if(r)CSS.highlights.set("gp",new Highlight(r));else CSS.highlights.delete("gp")}};
 document.addEventListener("touchstart",e=>{gd=null;const cont=document.getElementById("conteudo");
   if(!cont||!nb.hidden||e.touches.length!==1)return;const t=e.touches[0],el=e.target;
   if(!cont.contains(el)||(el.closest&&el.closest(NAO)))return;
   const c=caretEm(t.clientX,t.clientY);if(!c||!cont.contains(c[0])||c[0].nodeType!==3)return;
   gd={x:t.clientX,y:t.clientY,c,modo:"?",r:null}},{passive:true});
+const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=caretEm(x,y);if(!gd||!c||!cont.contains(c[0]))return null;
+  const r=document.createRange();try{r.setStart(gd.c[0],gd.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(gd.c[0],gd.c[1])}}catch(_){return null}
+  palavras(r);return r};
+/* o desenho acompanha o ritmo da tela (um cálculo por quadro) */
+const quadro=()=>{if(!gd)return;gd.raf=0;const p=gd.pp&&Date.now()-gd.ppt<60?gd.pp:[gd.px,gd.py];const r=faixa(p[0],p[1]);if(r){gd.r=r;prever(r)}};
 document.addEventListener("touchmove",e=>{if(!gd)return;const t=e.touches[0],dx=t.clientX-gd.x,dy=t.clientY-gd.y;
-  if(gd.modo==="?"){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){gd.modo="g";esconderB()}else if(Math.abs(dy)>10){gd=null;return}else return}
-  e.preventDefault();const cont=document.getElementById("conteudo"),c=caretEm(t.clientX,t.clientY);
-  if(!c||!cont.contains(c[0]))return;const r=document.createRange();
-  try{r.setStart(gd.c[0],gd.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(gd.c[0],gd.c[1])}}catch(_){return}
-  palavras(r);gd.r=r;prever(r)},{passive:false});
-document.addEventListener("touchend",()=>{if(!gd)return;const g=gd;gd=null;prever(null);
+  if(gd.modo==="?"){if(Math.abs(dx)<3&&Math.abs(dy)<3)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB()}else{gd=null;return}}
+  arrasto=Date.now();e.preventDefault();gd.px=t.clientX;gd.py=t.clientY;
+  if(!gd.raf)gd.raf=requestAnimationFrame(quadro)},{passive:false});
+/* rastreamento fino: onde o celular oferece, usa os pontos previstos/intermediários do dedo */
+document.addEventListener("pointermove",e=>{if(!gd||gd.modo!=="g"||e.pointerType!=="touch")return;
+  let p=null;if(e.getPredictedEvents){const pr=e.getPredictedEvents();if(pr.length)p=pr[pr.length-1]}
+  if(!p&&e.getCoalescedEvents){const co=e.getCoalescedEvents();if(co.length)p=co[co.length-1]}
+  if(p){gd.pp=[p.clientX,p.clientY];gd.ppt=Date.now()}},{passive:true});
+document.addEventListener("touchend",()=>{if(!gd)return;if(gd.raf)cancelAnimationFrame(gd.raf);if(gd.modo==="g"&&gd.px!=null){const rf=faixa(gd.px,gd.py);if(rf)gd.r=rf}const g=gd;gd=null;prever(null);if(g.modo==="g")arrasto=Date.now();
   if(g.modo==="g"&&g.r&&!g.r.collapsed)confirmar(document.getElementById("conteudo"),g.r)},{passive:true});
 document.addEventListener("touchcancel",()=>{gd=null;prever(null)},{passive:true});
 /* no computador: arrastar o mouse e soltar grifa na hora */
@@ -4959,7 +4976,7 @@ document.addEventListener("click",e=>{
 const art=document.getElementById("art");
 const abrirDia=(lv,n)=>{
   const t=document.getElementById(lv==="jo"?"t-"+n:`t-${lv}-${n}`);
-  if(!t){location.hash="plano";return}
+  if(!t){ir("plano");return}
   livroAtual=lv;livro=lv;
   art.innerHTML="";const cont=document.createElement("div");cont.id="conteudo";t.childNodes.forEach(c=>cont.appendChild(c.cloneNode(true)));art.appendChild(cont);diaAtual=n;aplicarGrifos();
   const num=cont.querySelector(".dh .num");if(num)num.dataset.c=rotCaps(lv,n);
@@ -4986,7 +5003,10 @@ const irVerso=(c,v)=>{
   window.scrollTo(0,alvo.getBoundingClientRect().top+window.scrollY-110);
   alvo.classList.add("alvo");setTimeout(()=>alvo.classList.remove("alvo"),2600);
 };
+let rotaAnt="";
 const rota=()=>{
+  if(Date.now()-arrasto<900&&/^(dia-|d-|[a-z]{2}-\d)/.test(rotaAnt)&&!/^(dia-|d-|[a-z]{2}-\d)/.test(location.hash.slice(1))){arrasto=0;try{history.pushState(null,"","#"+rotaAnt)}catch(e){}return}
+  rotaAnt=location.hash.slice(1);
   fechar();esconderB();fecharNota();
   const h=location.hash.slice(1),m=h.match(/^dia-(\d+)$/),d=h.match(/^d-([a-z]{2})-(\d+)$/),c=h.match(/^([a-z]{2})-(\d+)(?:\.(\d+))?$/);
   const home=document.getElementById("v-home"),dia=document.getElementById("v-dia"),vn=document.getElementById("v-notas");
@@ -5000,6 +5020,10 @@ const rota=()=>{
 };
 desenharLista();
 if(location.hash){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+/* navegação sem histórico: o gesto de voltar do celular não tira do estudo; volta-se pelo botão */
+function ir(h){h=String(h).replace(/^#/,"");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){location.replace("#"+h);return}rota()}
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented)return;
+  e.preventDefault();ir(a.getAttribute("href"))},false);
 window.addEventListener("hashchange",rota);rota();
 }
 </script>
