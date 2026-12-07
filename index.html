@@ -148,6 +148,7 @@ footer{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mute);pa
 @media(max-width:600px){body{font-size:16.5px}.dh .t{text-align:left}.navb .hide-s{display:none}.orig .gr{font-size:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:no-preference){.view{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 .sd{padding-top:28px;border-top:1px solid #e6dccb;margin-top:28px}.sdv{text-align:center;margin:18px 0 8px}
+#conteudo{touch-action:pan-y}::highlight(gp){background:#fff4b8}
 </style></head><body>
 
 <div class="top"><div class="wrap">
@@ -4907,21 +4908,46 @@ const balao=(g,txt,sec,ref)=>{const ms=document.querySelectorAll(`mark.hl[data-g
   hlb.onclick=ev=>{const a=ev.target.closest("button");if(!a)return;esconderB();
     if(a.dataset.a==="n")anotar(txt||[...ms].map(z=>z.textContent).join(" "),sec,ref);
     else{grifos[gk()]=(grifos[gk()]||[]).filter(x=>!(x[0]===g[0]&&x[1]===g[1]));salvarG();redesenhar()}}};
-/* grifa sozinho quando a seleção termina */
-let tocando=false,tSel=null;
-document.addEventListener("touchstart",()=>{tocando=true},{passive:true});
-document.addEventListener("touchend",()=>{tocando=false;agendar()},{passive:true});
-document.addEventListener("mouseup",()=>agendar());
-const agendar=()=>{clearTimeout(tSel);tSel=setTimeout(()=>{
-  if(tocando)return;
-  const sel=window.getSelection(),cont=document.getElementById("conteudo");
-  if(!sel||sel.isCollapsed||!cont||!sel.rangeCount)return;
+/* grifo: passar o dedo no texto grifa na hora e mostra as opções */
+const caretEm=(x,y)=>{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?[r.startContainer,r.startOffset]:null}
+  if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p?[p.offsetNode,p.offset]:null}return null};
+const NAO=".w,.r,button,summary,a,input,textarea,mark.hl,#hlb,.ja,.dh";
+const confirmar=(cont,r)=>{const txt=r.toString();if(!txt.trim())return;
+  const node=r.startContainer,sec=secaoDe(node),ref=versoDe(node,sec);
+  const g=grifar(cont,r);getSelection().removeAllRanges();redesenhar();if(g)balao(g,txt,sec,ref)};
+const LT=/[\p{L}\p{M}\p{N}’'-]/u;
+const palavras=r=>{let n=r.startContainer,o=r.startOffset;if(n.nodeType===3){const t=n.textContent;while(o>0&&LT.test(t[o-1]))o--;r.setStart(n,o)}
+  n=r.endContainer;o=r.endOffset;if(n.nodeType===3){const t=n.textContent;while(o<t.length&&LT.test(t[o]))o++;r.setEnd(n,o)}};
+let gd=null;
+const prever=r=>{if(window.CSS&&CSS.highlights&&window.Highlight){if(r)CSS.highlights.set("gp",new Highlight(r));else CSS.highlights.delete("gp")}};
+document.addEventListener("touchstart",e=>{gd=null;const cont=document.getElementById("conteudo");
+  if(!cont||!nb.hidden||e.touches.length!==1)return;const t=e.touches[0],el=e.target;
+  if(!cont.contains(el)||(el.closest&&el.closest(NAO)))return;
+  const c=caretEm(t.clientX,t.clientY);if(!c||!cont.contains(c[0])||c[0].nodeType!==3)return;
+  gd={x:t.clientX,y:t.clientY,c,modo:"?",r:null}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!gd)return;const t=e.touches[0],dx=t.clientX-gd.x,dy=t.clientY-gd.y;
+  if(gd.modo==="?"){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2){gd.modo="g";esconderB()}else if(Math.abs(dy)>10){gd=null;return}else return}
+  e.preventDefault();const cont=document.getElementById("conteudo"),c=caretEm(t.clientX,t.clientY);
+  if(!c||!cont.contains(c[0]))return;const r=document.createRange();
+  try{r.setStart(gd.c[0],gd.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(gd.c[0],gd.c[1])}}catch(_){return}
+  palavras(r);gd.r=r;prever(r)},{passive:false});
+document.addEventListener("touchend",()=>{if(!gd)return;const g=gd;gd=null;prever(null);
+  if(g.modo==="g"&&g.r&&!g.r.collapsed)confirmar(document.getElementById("conteudo"),g.r)},{passive:true});
+document.addEventListener("touchcancel",()=>{gd=null;prever(null)},{passive:true});
+/* no computador: arrastar o mouse e soltar grifa na hora */
+document.addEventListener("mouseup",e=>{if(e.target.closest&&e.target.closest("#hlb,#nb"))return;setTimeout(()=>{
+  const sel=getSelection(),cont=document.getElementById("conteudo");
+  if(!sel||sel.isCollapsed||!sel.rangeCount||!cont||!nb.hidden)return;const r=sel.getRangeAt(0);
+  if(!cont.contains(r.commonAncestorContainer))return;confirmar(cont,r)},30)});
+/* toque longo (seleção do celular): ao soltar, grifa também */
+let tSel=null;
+document.addEventListener("selectionchange",()=>{clearTimeout(tSel);tSel=setTimeout(()=>{
+  if(!nb.hidden||gd)return;const sel=getSelection(),cont=document.getElementById("conteudo");
+  if(!sel||sel.isCollapsed||!cont||!sel.rangeCount){if(hlb.dataset.m==="add")esconderB();return}
   const r=sel.getRangeAt(0);if(!cont.contains(r.commonAncestorContainer)||!r.toString().trim())return;
-  if(r.commonAncestorContainer.nodeType===1&&r.commonAncestorContainer.closest&&r.commonAncestorContainer.closest("button,textarea"))return;
-  const txt=r.toString(),node=r.startContainer,sec=secaoDe(node),ref=versoDe(node,sec);
-  const g=grifar(cont,r);sel.removeAllRanges();redesenhar();if(g)balao(g,txt,sec,ref);
-},700)};
-document.addEventListener("selectionchange",()=>{if(!tocando)agendar()});
+  hlb.dataset.m="add";hlb.innerHTML='<button type="button" data-a="g"><span class="sw"></span>Grifar</button>';posB(r.getBoundingClientRect());
+  hlb.onclick=ev=>{if(!ev.target.closest("button"))return;esconderB();confirmar(cont,r)};
+},300)});
 document.addEventListener("click",e=>{
   if(e.target.closest("#hlb")||e.target.closest("#nbed"))return;
   const m=e.target.closest("mark.hl");
