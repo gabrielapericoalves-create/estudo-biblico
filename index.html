@@ -4903,29 +4903,30 @@ const grifarEd=()=>{const s=getSelection();if(!s.rangeCount||s.isCollapsed)retur
 document.addEventListener("selectionchange",()=>{if(nb.hidden)return;clearTimeout(tEd);tEd=setTimeout(()=>{
   const s=getSelection();if(!s.rangeCount||s.isCollapsed){if(hlb.dataset.m==="ed")esconderB();return}
   const r=s.getRangeAt(0);if(!nbed.contains(r.commonAncestorContainer)||!r.toString().trim())return;
-  hlb.dataset.m="ed";hlb.innerHTML='<button type="button" data-a="eg"><span class="sw"></span>Grifar</button>';posB(r.getBoundingClientRect());
+  hlb.dataset.m="ed";hlb.innerHTML='<button type="button" data-a="eg"><span class="sw"></span>Grifar</button>';posBF(r.getBoundingClientRect());
   hlb.onclick=e=>{if(e.target.closest("button")){esconderB();grifarEd()}}},300)});
-nbed.addEventListener("click",e=>{const m=e.target.closest("mark.hl");if(!m||!getSelection().isCollapsed)return;
-  hlb.dataset.m="ed";hlb.innerHTML='<button type="button" data-a="ed">Apagar grifo</button>';posB(m.getBoundingClientRect());
-  hlb.onclick=ev=>{if(ev.target.closest("button")){esconderB();m.replaceWith(...m.childNodes);nbed.normalize();salvarEd()}}});
+nbed.addEventListener("click",e=>{const m=e.target.closest("mark.hl");if(!m||!getSelection().isCollapsed)return;balaoEd(m)});
 document.getElementById("nbf").addEventListener("click",fecharNota);
 /* grifo nas anotações: passar o dedo grifa na hora, igual ao estudo */
+const posBF=rect=>{hlb.hidden=false;hlb.style.position="fixed";const bw=hlb.offsetWidth,bh=hlb.offsetHeight,vw=document.documentElement.clientWidth;
+  let x=Math.max(12,Math.min(rect.left+rect.width/2-bw/2,vw-bw-12)),y=rect.top-bh-10;if(y<12)y=rect.bottom+10;hlb.style.left=x+"px";hlb.style.top=y+"px"};
 const grifarRange=r=>{const frag=r.extractContents();frag.querySelectorAll("mark").forEach(m=>m.replaceWith(...m.childNodes));
   const m=document.createElement("mark");m.className="hl";m.appendChild(frag);r.insertNode(m);nbed.normalize();
   const ms=[...nbed.querySelectorAll("mark.hl")];for(const x of ms){const nx=x.nextSibling;if(nx&&nx.nodeType===1&&nx.tagName==="MARK"){x.append(...nx.childNodes);nx.remove()}}
   salvarEd();return m};
-const balaoEd=m=>{if(!m||!m.isConnected)return;hlb.dataset.m="ed";hlb.innerHTML='<button type="button" data-a="ed">Apagar grifo</button>';posB(m.getBoundingClientRect());
+const balaoEd=m=>{if(!m||!m.isConnected)return;hlb.dataset.m="edd";hlb.innerHTML='<button type="button" data-a="ed">Apagar grifo</button>';posBF(m.getClientRects()[0]||m.getBoundingClientRect());
   hlb.onclick=ev=>{if(ev.target.closest("button")){esconderB();m.replaceWith(...m.childNodes);nbed.normalize();salvarEd()}}};
 let ge=null;
 const faixaEd=(x,y)=>{const c=caretEm0(x,y);if(!ge||!c||!nbed.contains(c[0]))return null;const r=document.createRange();
   try{r.setStart(ge.c[0],ge.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(ge.c[0],ge.c[1])}}catch(_){return null}palavras(r);return r};
-nbed.addEventListener("touchstart",e=>{ge=null;if(e.touches.length!==1||dit)return;const t=e.touches[0];const c=caretEm0(t.clientX,t.clientY);
+nbed.addEventListener("touchstart",e=>{ge=null;if(hlb.dataset.m==="edd")esconderB();if(e.touches.length!==1||dit)return;const t=e.touches[0];const c=caretEm0(t.clientX,t.clientY);
   if(!c||!nbed.contains(c[0])||c[0].nodeType!==3)return;ge={x:t.clientX,y:t.clientY,c,modo:"?"}},{passive:true});
 nbed.addEventListener("touchmove",e=>{if(!ge)return;const t=e.touches[0],dx=t.clientX-ge.x,dy=t.clientY-ge.y;
   if(ge.modo==="?"){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;if(Math.abs(dx)>=Math.abs(dy)){ge.modo="g";esconderB()}else{ge=null;return}}
   e.preventDefault();ge.px=t.clientX;ge.py=t.clientY;
   if(!ge.raf)ge.raf=requestAnimationFrame(()=>{if(!ge)return;ge.raf=0;const r=faixaEd(ge.px,ge.py);if(r){ge.r=r;prever(r)}})},{passive:false});
-nbed.addEventListener("touchend",e=>{if(!ge)return;const g=ge;if(g.raf)cancelAnimationFrame(g.raf);const r=g.modo==="g"?((g.px!=null&&faixaEd(g.px,g.py))||g.r):null;ge=null;prever(null);if(g.modo!=="g")return;
+nbed.addEventListener("touchend",e=>{if(ge&&ge.modo==="?"){const m=e.target.closest&&e.target.closest("mark.hl");if(m){ge=null;e.preventDefault();balaoEd(m);return}}
+  if(!ge)return;const g=ge;if(g.raf)cancelAnimationFrame(g.raf);const r=g.modo==="g"?((g.px!=null&&faixaEd(g.px,g.py))||g.r):null;ge=null;prever(null);if(g.modo!=="g")return;
   e.preventDefault();
   if(r&&!r.collapsed&&r.toString().trim()){getSelection().removeAllRanges();const m=grifarRange(r);balaoEd(m)}},{passive:false});
 nbed.addEventListener("touchcancel",()=>{ge=null;prever(null)},{passive:true});
@@ -4987,8 +4988,8 @@ const GK="estudo-biblico-grifos";let grifos=ler(GK,{});
 const salvarG=()=>gravar(GK,grifos);
 let diaAtual=0;const gk=()=>livroAtual==="jo"?diaAtual:`${livroAtual}-${diaAtual}`;
 const hlb=document.getElementById("hlb");
-const esconderB=()=>{hlb.hidden=true;hlb.innerHTML="";hlb.dataset.m=""};
-const posB=rect=>{hlb.hidden=false;const bw=hlb.offsetWidth,vw=document.documentElement.clientWidth;
+const esconderB=()=>{hlb.hidden=true;hlb.innerHTML="";hlb.dataset.m="";hlb.style.position=""};
+const posB=rect=>{hlb.hidden=false;hlb.style.position="";const bw=hlb.offsetWidth,vw=document.documentElement.clientWidth;
   let x=rect.left+rect.width/2-bw/2;x=Math.max(12,Math.min(x,vw-bw-12));
   let y=rect.top+window.scrollY-hlb.offsetHeight-10;if(rect.top<110)y=rect.bottom+window.scrollY+10;
   hlb.style.left=(x+window.scrollX)+"px";hlb.style.top=y+"px"};
