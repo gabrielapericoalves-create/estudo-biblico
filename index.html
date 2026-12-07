@@ -4922,7 +4922,7 @@ const faixaEd=(x,y)=>{const c=normCaret(caretEm0(x,y));if(!ge||!c||!nbed.contain
 nbed.addEventListener("touchstart",e=>{ge=null;if(hlb.dataset.m==="edd")esconderB();if(e.touches.length!==1||dit)return;const t=e.touches[0];let c=null;for(const dx of [0,6,12,20,-6,-12,-20]){const q=normCaret(caretEm0(t.clientX+dx,t.clientY));if(q&&nbed.contains(q[0])&&q[0].nodeType===3){c=q;break}}
   if(!c)return;ge={x:t.clientX,y:t.clientY,c,modo:"?",t0:performance.now()}},{passive:true});
 nbed.addEventListener("touchmove",e=>{if(!ge)return;const t=e.touches[0],dx=t.clientX-ge.x,dy=t.clientY-ge.y;
-  if(ge.modo==="?"){const lim=performance.now()-ge.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)*0.58){ge.modo="g";esconderB()}else{ge=null;return}}
+  if(ge.modo==="?"){const lim=performance.now()-ge.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){ge.modo="g";esconderB()}else{ge=null;return}}
   e.preventDefault();ge.px=t.clientX;ge.py=t.clientY;
   if(!ge.raf)ge.raf=requestAnimationFrame(()=>{if(!ge)return;ge.raf=0;const r=faixaEd(ge.px,ge.py);if(r){ge.r=r;prever(r)}})},{passive:false});
 nbed.addEventListener("touchend",e=>{if(ge&&ge.modo==="?"){const m=e.target.closest&&e.target.closest("mark.hl");if(m){ge=null;e.preventDefault();balaoEd(m);return}}
@@ -5123,7 +5123,7 @@ const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=normCaret((
 const quadro=()=>{if(!gd)return;gd.raf=0;const p=gd.pp&&Date.now()-gd.ppt<60?gd.pp:[gd.px,gd.py];const r=faixa(p[0],p[1]);if(r){gd.r=r;prever(r)}};
 document.addEventListener("touchmove",e=>{if(!gd)return;const t=e.touches[0],dx=t.clientX-gd.x,dy=t.clientY-gd.y;
   /* dedo que já sai andando = grifo (3 px no 1º terço de segundo); dedo parado = segurar para narrar (o tremor não grifa) */
-  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)*0.58){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura();if(LEVE){const cc=document.getElementById("conteudo");if(cc){cc.classList.add("grf");gd.leve=true}}}else{gd=null;return}}
+  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura();if(LEVE){const cc=document.getElementById("conteudo");if(cc){cc.classList.add("grf");gd.leve=true}}}else{gd=null;return}}
   arrasto=Date.now();e.preventDefault();gd.px=t.clientX;gd.py=t.clientY;
   if(!gd.raf)gd.raf=requestAnimationFrame(quadro)},{passive:false});
 /* rastreamento fino: onde o celular oferece, usa os pontos previstos/intermediários do dedo */
