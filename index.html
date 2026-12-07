@@ -4917,12 +4917,12 @@ const grifarRange=r=>{const frag=r.extractContents();frag.querySelectorAll("mark
 const balaoEd=m=>{if(!m||!m.isConnected)return;hlb.dataset.m="edd";hlb.innerHTML='<button type="button" data-a="ed">Apagar grifo</button>';posBF(m.getClientRects()[0]||m.getBoundingClientRect());
   hlb.onclick=ev=>{if(ev.target.closest("button")){esconderB();m.replaceWith(...m.childNodes);nbed.normalize();salvarEd()}}};
 let ge=null;
-const faixaEd=(x,y)=>{const c=caretEm0(x,y);if(!ge||!c||!nbed.contains(c[0]))return null;const r=document.createRange();
+const faixaEd=(x,y)=>{const c=normCaret(caretEm0(x,y));if(!ge||!c||!nbed.contains(c[0]))return null;const r=document.createRange();
   try{r.setStart(ge.c[0],ge.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(ge.c[0],ge.c[1])}}catch(_){return null}palavras(r);return r};
-nbed.addEventListener("touchstart",e=>{ge=null;if(hlb.dataset.m==="edd")esconderB();if(e.touches.length!==1||dit)return;const t=e.touches[0];const c=caretEm0(t.clientX,t.clientY);
-  if(!c||!nbed.contains(c[0])||c[0].nodeType!==3)return;ge={x:t.clientX,y:t.clientY,c,modo:"?",t0:performance.now()}},{passive:true});
+nbed.addEventListener("touchstart",e=>{ge=null;if(hlb.dataset.m==="edd")esconderB();if(e.touches.length!==1||dit)return;const t=e.touches[0];let c=null;for(const dx of [0,6,12,20,-6,-12,-20]){const q=normCaret(caretEm0(t.clientX+dx,t.clientY));if(q&&nbed.contains(q[0])&&q[0].nodeType===3){c=q;break}}
+  if(!c)return;ge={x:t.clientX,y:t.clientY,c,modo:"?",t0:performance.now()}},{passive:true});
 nbed.addEventListener("touchmove",e=>{if(!ge)return;const t=e.touches[0],dx=t.clientX-ge.x,dy=t.clientY-ge.y;
-  if(ge.modo==="?"){const lim=performance.now()-ge.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){ge.modo="g";esconderB()}else{ge=null;return}}
+  if(ge.modo==="?"){const lim=performance.now()-ge.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)*0.58){ge.modo="g";esconderB()}else{ge=null;return}}
   e.preventDefault();ge.px=t.clientX;ge.py=t.clientY;
   if(!ge.raf)ge.raf=requestAnimationFrame(()=>{if(!ge)return;ge.raf=0;const r=faixaEd(ge.px,ge.py);if(r){ge.r=r;prever(r)}})},{passive:false});
 nbed.addEventListener("touchend",e=>{if(ge&&ge.modo==="?"){const m=e.target.closest&&e.target.closest("mark.hl");if(m){ge=null;e.preventDefault();balaoEd(m);return}}
@@ -5083,6 +5083,18 @@ const caretEm=(x,y)=>{const cc=document.getElementById("conteudo"),liga=cc&&!cc.
 const caretEm0=(x,y)=>{if(document.caretRangeFromPoint){const r=document.caretRangeFromPoint(x,y);return r?[r.startContainer,r.startOffset]:null}
   if(document.caretPositionFromPoint){const p=document.caretPositionFromPoint(x,y);return p?[p.offsetNode,p.offset]:null}return null};
 const NAO=".w,.r,button,summary,a,input,textarea,mark.hl,#hlb,.ja,.dh";
+/* onde um deslize NÃO começa grifo (palavras e referências sublinhadas podem: tocar continua abrindo a caixa) */
+const NAOG="button,summary,a,input,textarea,#hlb,.ja,.dh,.narr,.nbtn,.tog,.orig";
+/* posição no texto onde o dedo encostou; se for na margem ou "entre" elementos, procura a palavra mais próxima na mesma linha */
+const normCaret=c=>{if(!c)return null;let [n,o]=c;if(n.nodeType===3)return c;
+  const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let ch=n.childNodes[o];
+  if(ch){if(ch.nodeType===3)return[ch,0];w.currentNode=ch;const q=w.nextNode();return q&&n.contains(q)?[q,0]:null}
+  let last=null,q;while(q=w.nextNode())last=q;return last?[last,last.data.length]:null};
+const caretPerto=(x,y)=>{const cont=document.getElementById("conteudo");if(!cont)return null;
+  for(const dx of [0,6,12,20,28,-6,-12,-20,-28]){const c=normCaret(caretEm(x+dx,y));
+    if(c&&cont.contains(c[0])&&c[0].nodeType===3&&!c[0].parentElement.closest(NAOG)){
+      const r=document.createRange();r.setStart(c[0],Math.min(c[1],c[0].data.length));r.setEnd(c[0],Math.min(c[1],c[0].data.length));const q=r.getBoundingClientRect();
+      if(q.height&&Math.abs((q.top+q.bottom)/2-y)>q.height*1.2)continue;return c}}return null};
 const confirmar=(cont,r,y)=>{if(!r.toString().trim())return;
   const g=grifar(cont,r);getSelection().removeAllRanges();regrifar();if(!g)return;
   const rg=rangeDe(cont,g[0],g[1])||r,node=rg.startContainer,sec=secaoDe(node),ref=refDe(rg,sec);balao(g,textoDe(rg),sec,ref,y)};
@@ -5100,17 +5112,18 @@ let gd=null,arrasto=0,LEVE=true;
 const prever=r=>{if(window.CSS&&CSS.highlights&&window.Highlight){if(r)CSS.highlights.set("gp",new Highlight(r));else CSS.highlights.delete("gp")}};
 document.addEventListener("touchstart",e=>{gd=null;const cont=document.getElementById("conteudo");
   if(!cont||!nb.hidden||e.touches.length!==1)return;const t=e.touches[0],el=e.target;
-  if(!cont.contains(el)||(el.closest&&el.closest(NAO)))return;
-  const c=caretEm(t.clientX,t.clientY);if(!c||!cont.contains(c[0])||c[0].nodeType!==3)return;
+  const art=document.getElementById("art");if(!(cont.contains(el)||(art&&el===art)||el===document.body||el===document.documentElement))return;
+  if(el.closest&&el.closest(NAOG))return;
+  const c=caretPerto(t.clientX,t.clientY);if(!c)return;
   gd={x:t.clientX,y:t.clientY,c,modo:"?",r:null,t0:performance.now()}},{passive:true});
-const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=(gd&&gd.leve?caretEm0:caretEm)(x,y);if(!gd||!c||!cont.contains(c[0]))return null;
+const faixa=(x,y)=>{const cont=document.getElementById("conteudo"),c=normCaret((gd&&gd.leve?caretEm0:caretEm)(x,y));if(!gd||!c||!cont.contains(c[0]))return null;
   const r=document.createRange();try{r.setStart(gd.c[0],gd.c[1]);r.setEnd(c[0],c[1]);if(r.collapsed){r.setStart(c[0],c[1]);r.setEnd(gd.c[0],gd.c[1])}}catch(_){return null}
   palavras(r);return r};
 /* o desenho acompanha o ritmo da tela (um cálculo por quadro) */
 const quadro=()=>{if(!gd)return;gd.raf=0;const p=gd.pp&&Date.now()-gd.ppt<60?gd.pp:[gd.px,gd.py];const r=faixa(p[0],p[1]);if(r){gd.r=r;prever(r)}};
 document.addEventListener("touchmove",e=>{if(!gd)return;const t=e.touches[0],dx=t.clientX-gd.x,dy=t.clientY-gd.y;
   /* dedo que já sai andando = grifo (3 px no 1º terço de segundo); dedo parado = segurar para narrar (o tremor não grifa) */
-  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura();if(LEVE){const cc=document.getElementById("conteudo");if(cc){cc.classList.add("grf");gd.leve=true}}}else{gd=null;return}}
+  if(gd.modo==="?"){const lim=performance.now()-gd.t0<300?3:12;if(Math.abs(dx)<lim&&Math.abs(dy)<lim)return;if(Math.abs(dx)>=Math.abs(dy)*0.58){gd.modo="g";arrasto=Date.now();esconderB();soltaSegura();if(LEVE){const cc=document.getElementById("conteudo");if(cc){cc.classList.add("grf");gd.leve=true}}}else{gd=null;return}}
   arrasto=Date.now();e.preventDefault();gd.px=t.clientX;gd.py=t.clientY;
   if(!gd.raf)gd.raf=requestAnimationFrame(quadro)},{passive:false});
 /* rastreamento fino: onde o celular oferece, usa os pontos previstos/intermediários do dedo */
