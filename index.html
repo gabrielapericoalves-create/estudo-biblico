@@ -4802,6 +4802,36 @@ const desenharLista=()=>{
   document.getElementById("lvt").textContent=(livro==="at"?"Atos dos Apóstolos":"Evangelho de "+NOME[livro])+` · ${caps} capítulos`;
   document.getElementById("prog").textContent=lc?`${lc} de ${caps} capítulos lidos · toque num capítulo para ler.`:"Toque num capítulo para ler.";
 };
+/* versículos do próprio texto do estudo (v. 15, 6.60-66) clicáveis */
+const SUPN=n=>String(n).replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const ABRV=nome=>{const n=nome.trim();for(const k in LIV)if(LIV[k]===n)return k;return n};
+const passagens=cont=>[...cont.querySelectorAll("p.txt")].map(p=>{const vs={};let cap=0,cur=null;
+  for(const c of p.childNodes){if(c.nodeType===1&&c.tagName==="SUP"){const m=c.textContent.trim().match(/^(?:(\d+)\.)?(\d+)$/);if(m){if(m[1])cap=+m[1];cur=cap+"."+m[2];vs[cur]="";continue}}
+    if(cur)vs[cur]+=c.textContent}
+  let h=p.previousElementSibling;while(h&&h.tagName!=="H2")h=h.previousElementSibling;
+  const nm=h?(h.textContent.match(/^(.+?)\s\d/)||[])[1]||"":"";const caps=[...new Set(Object.keys(vs).map(k=>+k.split(".")[0]))];
+  const nt=p.nextElementSibling&&p.nextElementSibling.classList.contains("nota")?p.nextElementSibling.textContent.split("·")[0].trim():"";
+  return {p,vs,ab:ABRV(nm),caps,f:nt||"Texto do estudo"}});
+const RXV=/(?<![\p{L}\d.])(?:(vv?\.)\s?(\d+)((?:\s?[-–,]\s?\d+)*)|(\d+)\.(\d+)(?:\s?[-–]\s?(\d+)(?:\.(\d+))?)?)(?![\d])/gu;
+const ligarVersos=cont=>{try{const ps=passagens(cont);if(!ps.length)return;
+  const w=document.createTreeWalker(cont,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest("p.txt,sup,.tog,.orig,.r,.w,.pw,h2,.dh,button,a,summary")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nos=[];let n;while(n=w.nextNode())if(/\d/.test(n.data))nos.push(n);
+  for(const no of nos){let ps0=null;for(const q of ps)if(q.p.compareDocumentPosition(no)&Node.DOCUMENT_POSITION_FOLLOWING)ps0=q;if(!ps0)continue;
+    const t=no.data;const achados=[];let m;RXV.lastIndex=0;
+    while(m=RXV.exec(t)){let lista=[],rot="";
+      if(m[1]){const nums=[];let cap=null;const partes=(m[2]+(m[3]||"")).replace(/\s/g,"");
+        const tokens=partes.split(",");const vv=[];for(const tk of tokens){const [a,b]=tk.split(/[-–]/).map(Number);if(b&&b>=a&&b-a<60)for(let i=a;i<=b;i++)vv.push(i);else vv.push(a)}
+        const cands=ps0.caps.filter(c=>vv.every(v=>(c+"."+v) in ps0.vs));if(!cands.length)continue;cap=cands.includes(ps0.last)?ps0.last:cands[0];
+        lista=vv.map(v=>cap+"."+v);rot=`${ps0.ab} ${cap}.${partes.replace(/,/g,", ")}`}
+      else{const c1=+m[4],v1=+m[5],c2=m[7]?+m[6]:c1,v2=m[7]?+m[7]:(m[6]?+m[6]:v1);
+        if(!((c1+"."+v1) in ps0.vs))continue;ps0.last=c2;
+        for(const k of Object.keys(ps0.vs)){const [c,v]=k.split(".").map(Number);if((c>c1||(c===c1&&v>=v1))&&(c<c2||(c===c2&&v<=v2)))lista.push(k)}
+        if(!lista.length)continue;rot=`${ps0.ab} ${m[0].replace(/\s/g,"")}`}
+      const txt=lista.map((k,i)=>{const v=k.split(".")[1];const prev=lista[i-1];const gap=prev&&!(prev.split(".")[0]===k.split(".")[0]&&+prev.split(".")[1]+1===+v)&&!(prev.split(".")[0]!==k.split(".")[0]&&+v===1);return (gap?"… ":"")+SUPN(v)+ps0.vs[k].replace(/\s+/g," ").trim()}).join(" ");
+      if(!txt.trim())continue;achados.push([m.index,m.index+m[0].length,rot,txt,ps0.f])}
+    for(const [a,b,rot,txt,f] of achados.reverse()){const r=document.createRange();r.setStart(no,a);r.setEnd(no,b);
+      const sp=document.createElement("span");sp.className="r";sp.tabIndex=0;sp.setAttribute("role","button");sp.setAttribute("aria-expanded","false");
+      sp.dataset.r=rot;sp.dataset.v=txt;sp.dataset.f=f;r.surroundContents(sp)}}}catch(e){}};
 /* caixa de tradução */
 const pop=document.getElementById("pop");
 let ativo=null;
@@ -4810,7 +4840,7 @@ const abrir=w=>{
   if(ativo===w){fechar();return}
   fechar();ativo=w;w.classList.add("on");w.setAttribute("aria-expanded","true");
   if(w.classList.contains("r")){pop.classList.add("v");
-    pop.innerHTML=`<div class="rf">${esc(w.dataset.r)} <small>· NVI</small></div><div class="vt">${esc(w.dataset.v)}</div>`}
+    pop.innerHTML=`<div class="rf">${esc(w.dataset.r)} <small>· ${esc(w.dataset.f||"NVI")}</small></div><div class="vt">${esc(w.dataset.v)}</div>`}
   else if(w.classList.contains("pw")){pop.classList.add("v");
     pop.innerHTML=`<div class="o">${esc(w.dataset.o)}</div><div class="tr">${esc(w.dataset.t)}</div><span class="s">${esc(w.dataset.s)}</span><div class="ct">${w.dataset.c}</div>`}
   else{pop.classList.remove("v");
@@ -5031,7 +5061,7 @@ const abrirDia=(lv,n)=>{
   const t=document.getElementById(lv==="jo"?"t-"+n:`t-${lv}-${n}`);
   if(!t){ir("plano");return}
   livroAtual=lv;livro=lv;
-  art.innerHTML="";const cont=document.createElement("div");cont.id="conteudo";t.childNodes.forEach(c=>cont.appendChild(c.cloneNode(true)));art.appendChild(cont);diaAtual=n;aplicarGrifos();{const nb_=document.createElement("div");nb_.className="narr";nb_.id="narr";art.insertBefore(nb_,cont);desenharNarr();if(nar.estado!=="parado"&&nar.segs[nar.i])marcarB(nar.segs[nar.i].b)}
+  art.innerHTML="";const cont=document.createElement("div");cont.id="conteudo";t.childNodes.forEach(c=>cont.appendChild(c.cloneNode(true)));art.appendChild(cont);diaAtual=n;ligarVersos(cont);aplicarGrifos();{const nb_=document.createElement("div");nb_.className="narr";nb_.id="narr";art.insertBefore(nb_,cont);desenharNarr();if(nar.estado!=="parado"&&nar.segs[nar.i])marcarB(nar.segs[nar.i].b)}
   const num=cont.querySelector(".dh .num");if(num)num.dataset.c=rotCaps(lv,n);
   const h=cont.querySelectorAll("h2");
   const nbt=(k,rot)=>{const b=document.createElement("button");b.type="button";b.className="nbtn";b.dataset.k=k;b.setAttribute("aria-label","Anotações · "+rot);return b};
