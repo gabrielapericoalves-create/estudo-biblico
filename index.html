@@ -98,6 +98,7 @@ div.day{opacity:.55;background:none}
 #pop .rf{font-weight:700;font-size:14px;letter-spacing:.02em}
 #pop .rf small{font-weight:400;color:var(--mute)}
 #pop .vt{font-style:italic;margin-top:4px;line-height:1.55}
+#pop .pan{display:inline-flex;align-items:center;margin-top:10px;font:600 14px/1 "Source Serif 4",serif;background:#fff;color:var(--ink);border:1px solid var(--gold2);border-radius:999px;padding:0 15px;min-height:40px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(50,29,21,.5)}
 #pop{position:absolute;z-index:20;min-width:150px;max-width:min(300px,calc(100vw - 24px));background:var(--box);color:var(--ink);border:1px solid #e0dfdb;border-radius:10px;padding:10px 14px 11px;box-shadow:0 10px 24px -12px rgba(50,29,21,.4);font:390 15.5px/1.45 "Source Serif 4",serif;direction:ltr;text-align:left}
 #pop .o{font-family:Cardo,"Noto Serif Hebrew",serif;font-size:20px;line-height:1.2}
 #pop .tr{font-style:italic;color:var(--soft);font-size:14px}
@@ -6076,7 +6077,9 @@ const abrir=w=>{
   if(ativo===w){fechar();return}
   fechar();ativo=w;w.classList.add("on");w.setAttribute("aria-expanded","true");
   if(w.classList.contains("r")){pop.classList.add("v");
-    pop.innerHTML=`<div class="rf">${esc(w.dataset.r)} <small>· ${esc(w.dataset.f||"NVI")}</small></div><div class="vt">${esc(w.dataset.v)}</div>`}
+    pop.innerHTML=`<div class="rf">${esc(w.dataset.r)} <small>· ${esc(w.dataset.f||"NVI")}</small></div><div class="vt">${esc(w.dataset.v)}</div><button type="button" class="pan">✎ Colocar na anotação</button>`;
+    const ref=w.dataset.r,fonte=w.dataset.f?w.dataset.f.charAt(0).toLowerCase()+w.dataset.f.slice(1):"NVI",vt=w.dataset.v,sec=secaoDe(w);
+    pop.querySelector(".pan").onclick=ev=>{ev.stopPropagation();fechar();anotar(vt,sec,`${ref}, ${fonte}`)}}
   else if(w.classList.contains("pw")){pop.classList.add("v");
     pop.innerHTML=`<div class="o">${esc(w.dataset.o)}</div><div class="tr">${esc(w.dataset.t)}</div><span class="s">${esc(w.dataset.s)}</span><div class="ct">${w.dataset.c}</div>`}
   else{pop.classList.remove("v");
@@ -6198,8 +6201,9 @@ const enviarIA=ia=>{salvarEd();const q=nbiat.value.trim();
   if(i)L.push(`Estou fazendo um estudo bíblico sobre ${i.sec==="at"?refAT(i.lv,i.n)+" (ligado a "+refNT(i.lv,i.n)+")":refNT(i.lv,i.n)+" (ligado a "+refAT(i.lv,i.n)+")"}, com o tema “${titulo(i.lv,i.n)}”.`);
   if(nota)L.push(`Esta é a anotação que eu já escrevi sobre o estudo:\n"""\n${nota}\n"""`);
   L.push(q?`Minha dúvida: ${q}`:"Minha dúvida: a minha interpretação faz sentido? Avalie com honestidade, à luz do texto bíblico, o que está de acordo com a Bíblia, o que precisa de ajuste e o que pode ser aprofundado.");
-  L.push("Responda em português, com uma explicação baseada nas palavras originais (grego e hebraico, com a transliteração e o sentido de cada palavra), no próprio texto bíblico (citando os versículos, na NVI) e em estudos bíblicos reconhecidos. Seja fiel à Bíblia e deixe claro o que é interpretação ou contexto histórico.");
-  L.push(`No final, escreva um RESUMO de no máximo 7 linhas com o que a sua resposta trouxe de novo${nota?", sem repetir nada do que já está na minha anotação":""}.`);
+  L.push(`Antes de responder, analise ${q?"a minha dúvida":"a minha anotação"} com base nas palavras originais em grego e hebraico, no texto bíblico na NVI, em estudos bíblicos reconhecidos e no contexto histórico. Seja fiel à Bíblia e diferencie o que é texto bíblico do que é interpretação.`);
+  L.push(`Responda em português. Como resposta, mostre SOMENTE um resumo do que essa análise mostrou, em texto corrido, num ou dois parágrafos, com no mínimo 90 e no máximo 180 palavras. Não use tópicos, números, listas, títulos nem negrito.${nota?" Não repita a minha anotação.":""}`);
+  L.push(`Termine com uma única pergunta, em uma linha separada: "Quer ver a pesquisa completa?". Se eu responder que sim, mostre então toda a pesquisa: as palavras originais com transliteração e sentido, os versículos na NVI, o que dizem os estudos e o contexto histórico.`);
   const pr=L.join("\n\n");
   try{navigator.clipboard&&navigator.clipboard.writeText(pr)}catch(e){}
   const a=document.createElement("a");a.href=(ia==="chatgpt"?"https://chatgpt.com/?q=":"https://claude.ai/new?q=")+encodeURIComponent(pr);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
