@@ -42,6 +42,7 @@ a{color:inherit}
 .hero .lz{margin:6px 0 0;font-style:italic;font-weight:600;letter-spacing:.05em;font-size:clamp(14.5px,2.2vw,17px)}
 .hero .lemb{margin-top:14px}
 .hero .lmt{margin:8px auto 0;max-width:300px;font-size:13.5px;line-height:1.4;color:#8a6e3f}
+.hero .lmr{margin:6px auto 0;max-width:300px;font-size:12px;line-height:1.4;color:#8a6e3f;opacity:.85;word-break:break-word}
 .hero .acao{margin-top:clamp(26px,4vw,38px)}
 /* dias */
 .plano{padding-block:12px 64px;border-top:1px solid var(--line)}
@@ -217,7 +218,7 @@ html,body{overflow-x:hidden}#conteudo{touch-action:pan-y pinch-zoom;overscroll-b
     <p class="ev">O NOVO TESTAMENTO</p>
     <p class="lz">à luz do Primeiro Testamento</p>
     <div class="acao"><a class="btn pri" href="#jo-1">Começar por João 1</a></div>
-    <div class="lemb"><a class="btn" id="lemb" href="/api/lembretes" target="_blank" rel="noopener">Lembretes</a><p class="lmt">Um versículo às 7h e um lembrete às 16h, no calendário do seu celular.</p></div>
+    <div class="lemb"><a class="btn" id="lemb" href="/api/lembretes" target="_blank" rel="noopener">Lembretes</a><p class="lmt">Um versículo às 7h e um lembrete às 16h, no calendário do seu celular.</p><p class="lmr" id="lmr" hidden>Se abrir em branco, abra no Safari:<br><span style="white-space:nowrap">estudo-biblico-orpin.vercel.app/api/lembretes</span></p></div>
   </div>
   <div class="wrap plano" id="plano">
     <h2>Os livros</h2>
@@ -6161,7 +6162,11 @@ const nbcf=document.getElementById("nbcf");
 document.getElementById("nbc").addEventListener("click",()=>{if(!notaK)return;nbcf.value="";nbcf.click()});
 nbcf.addEventListener("change",()=>{const k=notaK,fs=[...nbcf.files];if(!k||!fs.length)return;
   Promise.all(fs.map(f=>reduzir(f).then(b=>fotoAdd(k,b)))).then(()=>{fComFoto[k]=(fComFoto[k]||0)+fs.length;fotosNota(k)}).catch(()=>{nbs.textContent="Não foi possível guardar a foto.";setTimeout(()=>nbs.textContent=NBS0,3000)})});
-document.getElementById("lemb").addEventListener("click",e=>{const d=new Date();e.currentTarget.href="/api/lembretes?d="+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")});
+(()=>{const a=document.getElementById("lemb");
+const iosApp=navigator.standalone===true||(/iPhone|iPad|iPod/.test(navigator.userAgent)&&matchMedia("(display-mode: standalone)").matches);
+if(iosApp){a.removeAttribute("target");document.getElementById("lmr").hidden=false}
+a.addEventListener("click",e=>{const d=new Date(),q="/api/lembretes?d="+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+e.currentTarget.href=iosApp?"x-safari-https://estudo-biblico-orpin.vercel.app"+q:q})})();
 const fecharNota=()=>{if(nb.hidden)return;ditParar();iaFechar();salvarEd();nb.hidden=true;document.body.style.overflow="";notaK=null;esconderB();if(!document.getElementById("v-notas").hidden)desenharNotas()};
 nbed.addEventListener("input",salvarEd);
 nbed.addEventListener("paste",e=>{e.preventDefault();const tx=(e.clipboardData||window.clipboardData).getData("text");document.execCommand("insertText",false,tx)});
