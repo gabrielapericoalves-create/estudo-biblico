@@ -4,12 +4,18 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#faf7f0",
-  "theme_color": "#faf7f0",
+  "background_color": "#4b2329",
+  "theme_color": "#4b2329",
   "icons": [
     {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
+      "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any"
     }
